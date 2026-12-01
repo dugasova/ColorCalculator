@@ -1,33 +1,20 @@
 import { useTranslation } from "react-i18next";
-import { shadeToHexColor } from "../../engine/color";
-import { formatDeveloperVolume } from "../../format/formatDeveloperVolume";
-import type { FormulaMix } from "./formulaResultsModel";
+import { formatCompactMixLine } from "./formulaComparison";
+import type { FormulaMix, FormulaProduct } from "./formulaResultsModel";
 
 export interface FormulaBarProps {
+  product: FormulaProduct;
   mix: FormulaMix;
-  processingMinutes: number;
+  neutralizationApplied: boolean;
 }
 
-// The formula in one line, pinned under the top bar on a phone or tablet while the form
-// scrolls (hidden on a desktop, where the results column sticks instead). A tap scrolls to
-// the full results.
-export function FormulaBar({ mix, processingMinutes }: FormulaBarProps) {
+// The formula as the colorist weighs it out, pinned under the top bar on a phone or tablet
+// while the form scrolls (hidden on a desktop, where the results column sticks instead):
+// every product with its grams and the developer, nothing else ("6AB-20g 6NN-10g
+// 6%(20vol) 40g"). A tap scrolls to the full results.
+export function FormulaBar({ product, mix, neutralizationApplied }: FormulaBarProps) {
   const { t } = useTranslation();
-  const { targetShade, result } = mix;
-  // Short on purpose: the target shade and the two totals. The card below spells out every
-  // shade of the mix.
-  const mixLine =
-    result.grams !== null
-      ? t("results.summaryBarMix", {
-          code: targetShade.code,
-          color: Math.round(result.grams.colorGrams),
-          developer: Math.round(result.grams.developerGrams),
-        })
-      : t("results.notAchievable");
-  const developer =
-    result.developerVolume !== null
-      ? formatDeveloperVolume(result.developerVolume, targetShade.developerPercentOverride)
-      : "—";
+  const mixLine = formatCompactMixLine(product, mix, neutralizationApplied) ?? t("results.notAchievable");
 
   return (
     <button
@@ -36,18 +23,7 @@ export function FormulaBar({ mix, processingMinutes }: FormulaBarProps) {
       aria-label={t("results.summaryOpen", { mix: mixLine })}
       onClick={() => document.getElementById("formulaResults")?.scrollIntoView({ behavior: "smooth" })}
     >
-      <span
-        className="formula-bar__swatch"
-        style={{ backgroundColor: shadeToHexColor(targetShade) }}
-        aria-hidden="true"
-      />
-      <span className="formula-bar__text">
-        <span className="formula-bar__mix">{mixLine}</span>
-        <span className="formula-bar__meta">
-          {developer} · {result.mixingRatio.colorParts} : {result.mixingRatio.developerParts} ·{" "}
-          {t("comparison.minutes", { minutes: processingMinutes })}
-        </span>
-      </span>
+      <span className="formula-bar__mix">{mixLine}</span>
     </button>
   );
 }

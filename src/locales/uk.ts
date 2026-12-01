@@ -240,7 +240,6 @@ export const uk: typeof en = {
   results: {
     summaryTitle: "Ваша формула",
     summaryLevels: "Рівні {{levels}}",
-    summaryBarMix: "{{code}} · фарба {{color}} г · окислювач {{developer}} г",
     summaryOpen: "Формула: {{mix}}. Показати повністю",
     porousWarning: "Увага: волосся пористе, час витримки на кінцях рекомендується скоротити на 5-10 хвилин.",
     developer: "Окислювач",
@@ -568,6 +567,9 @@ export const uk: typeof en = {
     mixValue: "Суміш: {{value}}",
     mixShade: "{{code}}- {{grams}} г",
     mixDeveloper: "окислювача {{grams}} г",
+    // The phone's pinned bar: every product and the developer, no words.
+    mixShadeShort: "{{code}}-{{grams}}г",
+    mixDeveloperShort: "{{percent}}%({{value}}vol) {{grams}}г",
     mixFallback: "Суміш: {{message}}",
     processingTime: "Час витримки: {{value}} хв",
     totalProcessingTime: "Загальний час витримки: {{value}} хв",

@@ -264,15 +264,13 @@
   font-weight: 600;
 }
 
-/* Phone and tablet: the formula in one line under the top bar, a tap away from the full
+/* Phone and tablet: the compact formula under the top bar, a tap away from the full
    results further down. Hidden on a desktop, where the results column sticks instead. */
 .formula-bar {
   position: sticky;
   top: 72px;
   z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+  display: block;
   width: 100%;
   margin: 0 0 16px;
   padding: 10px 14px;
@@ -286,34 +284,11 @@
   box-shadow: 0 12px 28px -18px rgba(31, 25, 52, 0.7);
 }
 
-.formula-bar__swatch {
-  width: 34px;
-  height: 34px;
-  flex: none;
-  border-radius: 50%;
-  box-shadow:
-    0 0 0 2px #1f1934,
-    0 0 0 3px rgba(255, 255, 255, 0.35);
-}
-
-.formula-bar__text {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .formula-bar__mix {
-  overflow: hidden;
   font-size: 0.9rem;
   font-weight: 700;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.formula-bar__meta {
-  font-size: 0.75rem;
-  color: #d6cdf0;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 /* After the base rule above, so it wins: a desktop shows the sticky results column instead. */

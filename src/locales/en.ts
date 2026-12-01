@@ -234,7 +234,6 @@ export const en = {
   results: {
     summaryTitle: "Your formula",
     summaryLevels: "Levels {{levels}}",
-    summaryBarMix: "{{code}} · color {{color}} g · developer {{developer}} g",
     summaryOpen: "Formula: {{mix}}. Show in full",
     porousWarning: "Warning: hair is porous. It is recommended to reduce processing time on the ends by 5-10 minutes.",
     developer: "Developer",
@@ -560,6 +559,9 @@ export const en = {
     mixValue: "Mix: {{value}}",
     mixShade: "{{code}}- {{grams}} g",
     mixDeveloper: "developer {{grams}} g",
+    // The phone's pinned bar: every product and the developer, no words.
+    mixShadeShort: "{{code}}-{{grams}}g",
+    mixDeveloperShort: "{{percent}}%({{value}}vol) {{grams}}g",
     mixFallback: "Mix: {{message}}",
     processingTime: "Processing time: {{value}} min",
     totalProcessingTime: "Total processing time: {{value}} min",

@@ -178,7 +178,7 @@ export default function FormulaCalculator({
       </h1>
       <p className="calculator__intro">{t("calculator.intro")}</p>
       <MissingShadesNotice codes={repeatRequest?.missingShadeCodes} />
-      <FormulaBar mix={mix} processingMinutes={processingMinutes} />
+      <FormulaBar product={product} mix={mix} neutralizationApplied={neutralizationApplied} />
       <div className="calculator__steps">
         <section className="calculator__step" aria-labelledby="calculatorStepHair">
           <h2 id="calculatorStepHair" className="calculator__step-title">
