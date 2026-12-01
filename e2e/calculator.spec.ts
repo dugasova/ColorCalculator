@@ -31,9 +31,13 @@ test("a root touch-up is calculated, saved, found in History and repeated", asyn
   await visits.getByRole("button", { name: "Repeat formula" }).click();
 
   await expect(page.getByRole("tab", { name: "Calculator" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByLabel("Starting level")).toHaveText("6");
+  await expect(
+    page.getByRole("radiogroup", { name: "Starting level" }).getByRole("radio", { checked: true }),
+  ).toHaveText("6");
   await expect(page.getByLabel("Shade", { exact: true })).toHaveText(/^8\.1 ash/);
-  await expect(page.getByLabel("Application")).toHaveText("Root touch-up");
+  await expect(page.getByRole("radiogroup", { name: "Application" }).getByRole("radio", { checked: true })).toHaveText(
+    "Root touch-up",
+  );
   await expect(page.getByText("8.1- 40.0 g developer 60.0 g")).toBeVisible();
 });
 
@@ -88,7 +92,7 @@ test("a visit from History is compared with a new calculation", async ({ page })
   // Straight after repeating, today's formula is the visit's own.
   await expect(bar).toContainText("same");
 
-  const gray = page.getByLabel("Gray percentage");
+  const gray = page.getByLabel("Gray percentage", { exact: true });
   await gray.fill("40");
   await gray.blur();
   await expect(bar).toContainText("differences: ");
@@ -126,7 +130,7 @@ test("two visits from History are compared with each other", async ({ page }) =>
   await page.getByRole("button", { name: "Close" }).click();
 
   // Changed, B is no longer the visit.
-  const gray = page.getByLabel("Gray percentage");
+  const gray = page.getByLabel("Gray percentage", { exact: true });
   await gray.fill("40");
   await gray.blur();
   await expect(bar).not.toContainText(" · B: ");

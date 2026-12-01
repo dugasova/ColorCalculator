@@ -53,6 +53,6 @@ describe("FormulaCalculator favoriteRequest replay", () => {
     expect(screen.getByLabelText("Brand").textContent).toContain("Wella");
     expect(screen.getByLabelText("Shade").textContent).toContain("7/1");
     expect((screen.getByLabelText("Total weight, g") as HTMLInputElement).value).toBe("60");
-    expect(screen.getByLabelText("Starting level").textContent).toContain("5");
+    expect(screen.getByRole("radio", { name: "5" })).toHaveAttribute("aria-checked", "true");
   });
 });

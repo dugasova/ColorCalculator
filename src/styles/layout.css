@@ -59,9 +59,41 @@
   gap: 20px 16px;
 }
 
-.calculator__step-heading {
-  grid-column: 1 / -1;
-  margin: 0;
+/* The three steps, each a card with a numbered title. */
+.calculator__steps {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.calculator__step {
+  padding: 18px;
+  border: 1px solid var(--border-card);
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--field-bg) 45%, var(--surface));
+}
+
+.calculator__step-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 16px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.calculator__step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(124, 58, 237, 0.12);
+  color: var(--gold-ink);
+  font-size: 0.85rem;
 }
 
 .calculator__advanced {
@@ -73,6 +105,10 @@
 }
 
 @media (max-width: 520px) {
+  .calculator__step {
+    padding: 14px;
+  }
+
   .calculator {
     margin: 16px;
     padding: 24px;

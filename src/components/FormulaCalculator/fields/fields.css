@@ -183,11 +183,6 @@
   outline-offset: 1px;
 }
 
-/* In palette mode the field takes the form's full width: the chart needs the room. */
-.shade-field--palette {
-  grid-column: 1 / -1;
-}
-
 .shade-palette__scroll {
   overflow: auto;
   max-height: 60vh;

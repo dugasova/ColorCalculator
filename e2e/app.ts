@@ -19,8 +19,15 @@ export async function signInAsMember(page: Page, account: TestAccount): Promise<
 // Picks an option in the app's custom Select (components/common/Select): a click on its
 // trigger opens the list, a click on the option commits it.
 // `scope` narrows the lookup to one block when the page repeats a label (step cards).
+// A one-tap button group (the calculator's level scale, full head / roots) is labelled
+// the same way: its radio with that name is clicked instead.
 export async function chooseOption(scope: Page | Locator, label: string, option: string | RegExp): Promise<void> {
-  await scope.getByLabel(label, { exact: true }).click();
+  const control = scope.getByLabel(label, { exact: true });
+  if ((await control.getAttribute("role")) === "radiogroup") {
+    await control.getByRole("radio", { name: option, exact: true }).click();
+    return;
+  }
+  await control.click();
   await scope.getByRole("option", { name: option, exact: true }).click();
 }
 

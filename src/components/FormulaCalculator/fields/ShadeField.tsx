@@ -42,7 +42,8 @@ export function ShadeField({
     if (hasLocalStorage) localStorage.setItem(SHADE_PICKER_MODE_KEY, next);
   };
   return (
-    <div className={mode === "palette" ? "field shade-field--palette" : "field"}>
+    // The full form width: a shade label ("8/81 pearl ash") needs it, and so does the palette.
+    <div className="field field--wide">
       <div className="shade-field__header">
         <label htmlFor={`targetShadeCode${idSuffix}`}>{t("fields.shade")}</label>
         <div className="shade-field__modes" role="group" aria-label={t("fields.shadePickerLabel")}>

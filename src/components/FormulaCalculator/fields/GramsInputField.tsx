@@ -3,6 +3,9 @@ import type { GramsInputMode } from "../../../engine/applicationZone";
 import { Select } from "../../common/Select";
 import { useClampedNumberText } from "../../common/useClampedNumberText";
 
+// What one tap of − / + changes the amount by.
+const GRAMS_STEP = 5;
+
 export interface GramsInputFieldProps {
   gramsInputMode: GramsInputMode;
   onGramsInputModeChange: (mode: GramsInputMode) => void;
@@ -31,6 +34,8 @@ export function GramsInputField({
   const isColorMode = gramsInputMode === "color";
   const { inputProps: totalInputProps } = useClampedNumberText(totalGrams, onTotalGramsChange, { min: 1 });
   const { inputProps: colorInputProps } = useClampedNumberText(colorGrams, onColorGramsChange, { min: 1 });
+  const amount = isColorMode ? colorGrams : totalGrams;
+  const setAmount = isColorMode ? onColorGramsChange : onTotalGramsChange;
 
   return (
     <>
@@ -50,7 +55,26 @@ export function GramsInputField({
         <label htmlFor={`gramsAmount${idSuffix}`}>
           {isColorMode ? t("fields.colorGrams") : t("fields.totalGrams")}
         </label>
-        <input id={`gramsAmount${idSuffix}`} {...(isColorMode ? colorInputProps : totalInputProps)} />
+        <div className="grams-stepper">
+          <button
+            type="button"
+            className="grams-stepper__button"
+            aria-label={t("fields.gramsDecrease")}
+            disabled={amount <= GRAMS_STEP}
+            onClick={() => setAmount(Math.max(GRAMS_STEP, amount - GRAMS_STEP))}
+          >
+            −
+          </button>
+          <input id={`gramsAmount${idSuffix}`} {...(isColorMode ? colorInputProps : totalInputProps)} />
+          <button
+            type="button"
+            className="grams-stepper__button"
+            aria-label={t("fields.gramsIncrease")}
+            onClick={() => setAmount(amount + GRAMS_STEP)}
+          >
+            +
+          </button>
+        </div>
       </div>
     </>
   );
