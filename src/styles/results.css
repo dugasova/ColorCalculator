@@ -344,3 +344,48 @@
   background: rgba(255, 255, 255, 0.1);
   font-size: 0.85rem;
 }
+
+/* Phones: a smaller formula card, and the share row wraps instead of overflowing
+   (Copy takes its own line, the messengers share the next). */
+@media (max-width: 520px) {
+  .formula-summary {
+    gap: 12px;
+    padding: 14px 16px;
+  }
+
+  .formula-summary__swatch {
+    width: 40px;
+    height: 40px;
+  }
+
+  .formula-summary__code {
+    font-size: 1.2rem;
+  }
+
+  .formula-summary .formula-summary__mix {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+
+  .formula-summary__chip {
+    font-size: 0.8rem;
+  }
+}
+
+.button--share {
+  min-width: 0;
+}
+
+@media (max-width: 420px) {
+  .results__share {
+    flex-wrap: wrap;
+  }
+
+  .results__share .button--share {
+    padding-inline: 10px;
+  }
+
+  .results__share .button--copy {
+    flex-basis: 100%;
+  }
+}

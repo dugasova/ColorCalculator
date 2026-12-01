@@ -213,6 +213,15 @@
   text-align: center;
 }
 
+/* On a narrow phone five columns leave ~55px each: "100 %" fits only with tighter
+   padding and a smaller font. */
+@media (max-width: 420px) {
+  .gray-presets .choice-buttons__option {
+    padding: 0 2px;
+    font-size: 0.85rem;
+  }
+}
+
 /* Grams with − / + around the field. */
 .grams-stepper {
   display: flex;
