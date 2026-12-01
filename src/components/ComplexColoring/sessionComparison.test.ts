@@ -15,7 +15,7 @@ function session(overrides: Partial<ComparedSession> = {}): ComparedSession {
   const steps = overrides.steps ?? [makeBleachStep(), makeColorStep()];
   return {
     steps,
-    totalProcessingMinutes: steps.reduce((sum, step) => sum + step.processingMinutes, 0),
+    totalProcessingMinutes: steps.reduce((sum, step) => sum + (step?.processingMinutes ?? 0), 0),
     productCost: 12,
     servicePrice: 48,
     ...overrides,
@@ -71,6 +71,35 @@ describe("compareSessions", () => {
   });
 });
 
+describe("review fixes", () => {
+  it("reads a color step saved before blend and the extra shade existed as a plain mix", () => {
+    const legacy = makeColorStep();
+    delete (legacy as { blend?: unknown }).blend;
+    delete (legacy as { additionalShade?: unknown }).additionalShade;
+    const old = session({ steps: [makeBleachStep(), legacy] });
+
+    const mix = rowOf(compareSessions(old, old), "step2.mix")?.a;
+    expect(mix).toBe(rowOf(compareSessions(session(), session()), "step2.mix")?.a);
+  });
+
+  it("keeps money out of whether B is still the visit, but not the steps", () => {
+    expect(isSameSession(session(), session({ productCost: 99, servicePrice: 300 }))).toBe(true);
+    expect(isSameSession(session(), session({ steps: [makeBleachStep({ targetLevel: 8 }), makeColorStep()] }))).toBe(
+      false,
+    );
+  });
+
+  it("keeps the steps after an unfinished card on their own numbers", () => {
+    const a = session({ steps: [makeBleachStep(), makeColorStep(), makeColorStep()] });
+    const b = session({ steps: [makeBleachStep(), null, makeColorStep()] });
+    const comparison = compareSessions(a, b);
+
+    expect(rowOf(comparison, "step2")).toMatchObject({ a: "Coloring", b: "—" });
+    expect(rowOf(comparison, "step3")?.differs).toBe(false);
+    expect(sessionSummary(b)).toBe("Lightening + Coloring");
+  });
+});
+
 describe("sessionSummary", () => {
   it("names the steps in order", () => {
     expect(sessionSummary(session())).toBe("Lightening + Coloring");
@@ -90,5 +119,14 @@ describe("comparedSessionFromHistory", () => {
     expect(compared?.steps).toHaveLength(2);
 
     expect(comparedSessionFromHistory(makeEntry({ clientName: "Anna K." }), BRANDS)).toBeNull();
+  });
+
+  it("finds the brand of a step saved before brandId by its name", () => {
+    const legacy = makeColorStep({ brandName: "L'Oréal" });
+    delete (legacy as { brandId?: unknown }).brandId;
+    const visit = makeEntry({ clientName: "Anna K.", steps: [makeBleachStep(), legacy] });
+
+    const step = comparedSessionFromHistory(visit, BRANDS)?.steps[1];
+    expect(step?.kind === "color" && step.brandId).toBe("loreal");
   });
 });

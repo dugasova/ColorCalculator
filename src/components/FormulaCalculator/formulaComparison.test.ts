@@ -112,4 +112,9 @@ describe("isSameFormula", () => {
     expect(isSameFormula(wella("7/1", 6), wella("7/1", 6))).toBe(true);
     expect(isSameFormula(wella("7/1", 6), wella("7/0", 6))).toBe(false);
   });
+
+  it("ignores the product cost, recalculated with today's price per gram", () => {
+    const visit = wella("7/1", 6);
+    expect(isSameFormula(visit, { ...visit, productCost: (visit.productCost ?? 0) + 5 })).toBe(true);
+  });
 });
