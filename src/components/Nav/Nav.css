@@ -138,6 +138,15 @@
     transition: width 0.2s ease;
   }
 
+  /* The side panel's scrollbar stays hidden until the pointer is over the panel. */
+  .side-nav:not(:hover) {
+    scrollbar-color: transparent transparent;
+  }
+
+  .side-nav:not(:hover)::-webkit-scrollbar-thumb {
+    background-color: transparent;
+  }
+
   .side-nav--collapsed {
     width: 72px;
   }

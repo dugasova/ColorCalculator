@@ -103,6 +103,38 @@ body {
   color: var(--brand-ink);
 }
 
+/* Thin, translucent scrollbars instead of the browser's grey bar: a faint thumb on a
+   transparent track that firms up on hover. The standard properties cover Firefox and
+   current Chrome/Edge; the ::-webkit-scrollbar rules cover Safari. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--brand-ink-rgb), 0.16) transparent;
+}
+
+*:hover {
+  scrollbar-color: rgba(var(--brand-ink-rgb), 0.3) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 999px;
+  background: rgba(var(--brand-ink-rgb), 0.16);
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: rgba(var(--brand-ink-rgb), 0.3);
+}
+
 #root {
   min-height: 100vh;
 }
