@@ -232,6 +232,10 @@ export const en = {
     collapse: "Collapse",
   },
   results: {
+    summaryTitle: "Your formula",
+    summaryLevels: "Levels {{levels}}",
+    summaryBarMix: "{{code}} · color {{color}} g · developer {{developer}} g",
+    summaryOpen: "Formula: {{mix}}. Show in full",
     porousWarning: "Warning: hair is porous. It is recommended to reduce processing time on the ends by 5-10 minutes.",
     developer: "Developer",
     ratio: "Ratio",

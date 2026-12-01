@@ -238,6 +238,10 @@ export const uk: typeof en = {
     collapse: "Згорнути",
   },
   results: {
+    summaryTitle: "Ваша формула",
+    summaryLevels: "Рівні {{levels}}",
+    summaryBarMix: "{{code}} · фарба {{color}} г · окислювач {{developer}} г",
+    summaryOpen: "Формула: {{mix}}. Показати повністю",
     porousWarning: "Увага: волосся пористе, час витримки на кінцях рекомендується скоротити на 5-10 хвилин.",
     developer: "Окислювач",
     ratio: "Пропорція",

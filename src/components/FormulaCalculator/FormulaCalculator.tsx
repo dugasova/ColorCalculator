@@ -30,6 +30,7 @@ import { CrossBrandMatchField } from "./fields/CrossBrandMatchField";
 import { FormulaResults } from "./FormulaResults";
 import { SaveFavoriteButton } from "./SaveFavoriteButton";
 import { FormulaComparisonPanel } from "./FormulaComparisonPanel";
+import { FormulaBar } from "./FormulaBar";
 import type { ComparedFormula } from "./formulaComparison";
 import type { FormulaHair, FormulaMix, FormulaProduct } from "./formulaResultsModel";
 
@@ -171,12 +172,13 @@ export default function FormulaCalculator({
   };
 
   return (
-    <div className="calculator calculator--wide">
+    <div className="calculator calculator--wide calculator--formula">
       <h1 className="calculator__title">
         {t("app.titlePrefix")} <span className="calculator__title-accent">{t("app.titleAccent")}</span>
       </h1>
       <p className="calculator__intro">{t("calculator.intro")}</p>
       <MissingShadesNotice codes={repeatRequest?.missingShadeCodes} />
+      <FormulaBar mix={mix} processingMinutes={processingMinutes} />
       <div className="calculator__steps">
         <section className="calculator__step" aria-labelledby="calculatorStepHair">
           <h2 id="calculatorStepHair" className="calculator__step-title">

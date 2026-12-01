@@ -6,7 +6,6 @@ import {
   getGrayCoverageNote,
   isBackgroundCoveredByShade,
 } from "../../format/formulaMessages";
-import { formatDeveloperVolume } from "../../format/formatDeveloperVolume";
 import type { Porosity } from "../../engine/canvas";
 import type { ApplicationZone } from "../../engine/applicationZone";
 import type { StockShortage } from "../../stock";
@@ -15,7 +14,6 @@ import { LiftOutcome, PorosityNotices, ToneWarnings } from "./FormulaNotices";
 import type { FormulaMix, FormulaProduct } from "./formulaResultsModel";
 import type { CorrectorSelection } from "../../engine/correctorProducts";
 import { CorrectorChoiceField } from "./fields/CorrectorChoiceField";
-import { formatMixLine } from "./formulaComparison";
 
 export interface FormulaMixSectionProps {
   product: FormulaProduct;
@@ -28,8 +26,8 @@ export interface FormulaMixSectionProps {
   onCorrectorSelectionChange: (selection: CorrectorSelection) => void;
 }
 
-// The first block of the results panel: developer and ratio, the mix to weigh out, and
-// the guidance that goes with it (lift, porosity, gray coverage, corrective tone).
+// The details under the summary card (FormulaSummaryCard, which shows the mix itself):
+// the guidance that goes with the mix (lift, porosity, gray coverage, corrective tone).
 export function FormulaMixSection({
   product,
   mix,
@@ -44,36 +42,11 @@ export function FormulaMixSection({
   const { targetShade, result, naturalBase, correctorSelection = {} } = mix;
 
   const mixCorrector = neutralizationApplied ? buildMixCorrector(result, product, correctorSelection) : null;
-  const mixLine = formatMixLine(product, mix, neutralizationApplied);
 
   return (
     <>
-      <div className="results__stats">
-        <div className="stat">
-          <span className="stat__label">{t("results.developer")}</span>
-          <span className="stat__value">
-            {result.developerVolume !== null
-              ? formatDeveloperVolume(result.developerVolume, targetShade.developerPercentOverride)
-              : "—"}
-          </span>
-        </div>
-        <div className="stat">
-          <span className="stat__label">{t("results.ratio")}</span>
-          <span className="stat__value">
-            {result.mixingRatio.colorParts} : {result.mixingRatio.developerParts}
-          </span>
-        </div>
-      </div>
-
       <LiftOutcome result={result} targetShade={targetShade} />
       <PorosityNotices result={result} targetShade={targetShade} porosity={porosity} />
-      {mixLine !== null && (
-        <div className="results__row results__row--mix">
-          <span className="results__row-label">{t("results.mix")}</span>
-          <span className="results__mix-value">{mixLine}</span>
-        </div>
-      )}
-
       <StockShortageWarnings shortages={shortages} />
 
       <div className="results__row">

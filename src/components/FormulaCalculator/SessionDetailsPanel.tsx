@@ -203,21 +203,6 @@ export function SessionDetailsPanel({
     <>
       <ProcessingTimer minutes={processingMinutes} />
 
-      <div className="results__actions">
-        <button type="button" className="button" onClick={handleCopy}>
-          {isCopied ? t("results.copied") : t("results.copy")}
-        </button>
-      </div>
-
-      <div className="results__share">
-        <button type="button" className="button button--share button--whatsapp" onClick={handleShareWhatsApp}>
-          {t("results.shareWhatsApp")}
-        </button>
-        <button type="button" className="button button--share button--telegram" onClick={handleShareTelegram}>
-          {t("results.shareTelegram")}
-        </button>
-      </div>
-
       <div className="results__client-summary">
         <button
           type="button"
@@ -237,6 +222,19 @@ export function SessionDetailsPanel({
             {t("results.patchTestRequired")}
           </p>
         )}
+      </div>
+
+      {/* Saving is the main action; copying and sending the formula come after it. */}
+      <div className="results__share">
+        <button type="button" className="button button--share button--copy" onClick={handleCopy}>
+          {isCopied ? t("results.copied") : t("results.copy")}
+        </button>
+        <button type="button" className="button button--share button--whatsapp" onClick={handleShareWhatsApp}>
+          {t("results.shareWhatsApp")}
+        </button>
+        <button type="button" className="button button--share button--telegram" onClick={handleShareTelegram}>
+          {t("results.shareTelegram")}
+        </button>
       </div>
 
       {isDetailsModalOpen && (
