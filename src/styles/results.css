@@ -374,15 +374,13 @@
 
 .button--share {
   min-width: 0;
+  /* Room for the longest word ("Скопіювати") in the desktop's narrow results column. */
+  padding-inline: 10px;
 }
 
 @media (max-width: 420px) {
   .results__share {
     flex-wrap: wrap;
-  }
-
-  .results__share .button--share {
-    padding-inline: 10px;
   }
 
   .results__share .button--copy {

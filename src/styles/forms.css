@@ -136,6 +136,7 @@
 .choice-buttons--segmented {
   display: inline-flex;
   align-self: flex-start;
+  max-width: 100%;
   padding: 4px;
   border-radius: 12px;
   background: var(--field-bg);
@@ -176,6 +177,10 @@
 .choice-buttons--segmented .choice-buttons__option {
   min-height: 40px;
   padding: 0 16px;
+  /* "Прикореневе фарбування" goes onto two lines on a narrow phone instead of pushing
+     the page sideways. */
+  white-space: normal;
+  line-height: 1.2;
   border: 0;
   background: transparent;
   color: var(--muted);
@@ -213,13 +218,11 @@
   text-align: center;
 }
 
-/* On a narrow phone five columns leave ~55px each: "100 %" fits only with tighter
-   padding and a smaller font. */
-@media (max-width: 420px) {
-  .gray-presets .choice-buttons__option {
-    padding: 0 2px;
-    font-size: 0.85rem;
-  }
+/* Five columns can be as narrow as ~40px (a phone, a tablet's half-width form): "100 %"
+   fits only with tight padding and a smaller font. */
+.gray-presets .choice-buttons__option {
+  padding: 0 2px;
+  font-size: 0.85rem;
 }
 
 /* Grams with − / + around the field. */

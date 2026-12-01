@@ -119,6 +119,19 @@
   }
 }
 
+/* The narrowest phones (320-420px): less frame around the steps, so the five gray presets
+   and the level scale keep room for their labels. */
+@media (max-width: 420px) {
+  .calculator {
+    margin: 8px;
+    padding: 16px 12px;
+  }
+
+  .calculator__step {
+    padding: 12px;
+  }
+}
+
 @media (min-width: 768px) {
   .calculator {
     max-width: 640px;
