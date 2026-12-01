@@ -1,8 +1,12 @@
 import { useTranslation } from "react-i18next";
-import { ALL_LEVELS, type Level } from "../../../engine/levels";
+import type { Level } from "../../../engine/levels";
 import { LevelField } from "../../common/LevelField";
 import { PhotoEstimate } from "../../PhotoAnalysis/PhotoEstimate";
 import { ChoiceButtons } from "./ChoiceButtons";
+
+// The scale's buttons: natural depths 1-10. A start level of 11 or 12 (a repeated visit on
+// pre-lightened hair) gets its own button after them, so the current value always shows.
+const SCALE_LEVELS: Level[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 export interface StartLevelFieldProps {
   startLevel: Level;
@@ -32,7 +36,10 @@ export function StartLevelField({
         <ChoiceButtons
           labelledBy={labelId}
           variant="scale"
-          options={ALL_LEVELS.map(level => ({ value: String(level), label: String(level) }))}
+          options={(SCALE_LEVELS.includes(startLevel) ? SCALE_LEVELS : [...SCALE_LEVELS, startLevel]).map(level => ({
+            value: String(level),
+            label: String(level),
+          }))}
           value={String(startLevel)}
           onChange={value => onStartLevelChange(Number(value) as Level)}
         />

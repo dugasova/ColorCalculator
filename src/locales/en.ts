@@ -97,7 +97,7 @@ export const en = {
     line: "Line",
     lineDefault: "Default",
     startLevel: "Starting level",
-    startLevelHint: "Depth at the roots: 1 = black, 10 = lightest blonde, 11–12 = special blondes.",
+    startLevelHint: "Depth at the roots: 1 = black, 10 = lightest blonde.",
     grayPercent: "Gray percentage",
     grayPercentHint:
       "Under {{light}}%: fashion tone only. From {{light}}% a third of natural base is added (half from {{medium}}%), with at least {{developer}} developer.",
