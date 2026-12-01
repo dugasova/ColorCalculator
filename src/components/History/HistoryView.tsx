@@ -17,11 +17,20 @@ export interface HistoryViewProps {
   onCompare?: (entry: FormulaHistoryEntry) => void;
   // A comparison is on (formula A pinned): Compare then makes the visit formula B.
   isComparing?: boolean;
+  // The same for a multi-step visit, against Complex Coloring's session A.
+  isComparingSession?: boolean;
   isAdmin: boolean;
   currentUserEmail: string;
 }
 
-export function HistoryView({ onRepeat, onCompare, isComparing = false, isAdmin, currentUserEmail }: HistoryViewProps) {
+export function HistoryView({
+  onRepeat,
+  onCompare,
+  isComparing = false,
+  isComparingSession = false,
+  isAdmin,
+  currentUserEmail,
+}: HistoryViewProps) {
   const { t } = useTranslation();
   const [search, setSearch] = useState("");
   const [nowMs] = useState(() => Date.now());
@@ -130,6 +139,7 @@ export function HistoryView({ onRepeat, onCompare, isComparing = false, isAdmin,
           onRepeat={onRepeat}
           onCompare={onCompare}
           isComparing={isComparing}
+          isComparingSession={isComparingSession}
         />
       )}
 

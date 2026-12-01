@@ -22,6 +22,8 @@ import { findStockShortages } from "../../stock";
 import "../Bleach/BleachCalculator.css";
 import "./ComplexColoringCalculator.css";
 import { NumberInput } from "../common/NumberInput";
+import { SessionComparisonPanel } from "./SessionComparisonPanel";
+import type { ComparedSession } from "./sessionComparison";
 
 export interface ComplexColoringCalculatorProps {
   appliedBy: string;
@@ -35,6 +37,12 @@ export interface ComplexColoringCalculatorProps {
   // guarantees a fresh mount per repeat: this view is unmounted while History is open,
   // and remounts with a fresh `key` on every "Repeat" click and after every save.
   repeatRequest?: RepeatSessionRequest | null;
+  // Session A of the side-by-side comparison, owned by the caller so it outlives this
+  // screen; without these props the comparison isn't offered.
+  pinnedSession?: ComparedSession | null;
+  onPinnedSessionChange?: (session: ComparedSession | null) => void;
+  // The saved visit the current session was repeated from for a comparison (History).
+  comparedVisit?: ComparedSession | null;
 }
 
 type StepScaffold =
@@ -49,6 +57,9 @@ export default function ComplexColoringCalculator({
   appliedBy,
   onSaved,
   repeatRequest,
+  pinnedSession = null,
+  onPinnedSessionChange,
+  comparedVisit = null,
 }: ComplexColoringCalculatorProps) {
   const { t } = useTranslation();
   // Continues id assignment for any step added after a seeded repeat, so a newly added
@@ -246,6 +257,24 @@ export default function ComplexColoringCalculator({
             repeatRequest={repeatRequest}
           />
         </div>
+      )}
+
+      {onPinnedSessionChange !== undefined && (orderedSteps.length > 0 || pinnedSession !== null) && (
+        <SessionComparisonPanel
+          pinned={pinnedSession}
+          current={{
+            steps: orderedSteps,
+            totalProcessingMinutes,
+            productCost: totalProductCost,
+            servicePrice: servicePrice ?? null,
+          }}
+          visit={comparedVisit}
+          onPin={session => {
+            onPinnedSessionChange(session);
+            trackEvent("formula_compared", { source: "complex" });
+          }}
+          onClear={() => onPinnedSessionChange(null)}
+        />
       )}
     </div>
   );

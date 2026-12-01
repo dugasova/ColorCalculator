@@ -16,7 +16,12 @@ const gramsEditor = {
   handleActualGramsBlur: vi.fn(),
 } as unknown as ActualGramsEditor;
 
-function renderCard(entry: ReturnType<typeof makeEntry>, onCompare = vi.fn(), isComparing = false) {
+function renderCard(
+  entry: ReturnType<typeof makeEntry>,
+  onCompare = vi.fn(),
+  isComparing = false,
+  isComparingSession = false,
+) {
   render(
     <HistoryEntryCard
       entry={entry}
@@ -26,6 +31,7 @@ function renderCard(entry: ReturnType<typeof makeEntry>, onCompare = vi.fn(), is
       onRepeat={vi.fn()}
       onCompare={onCompare}
       isComparing={isComparing}
+      isComparingSession={isComparingSession}
     />,
   );
   return onCompare;
@@ -38,10 +44,20 @@ describe("HistoryEntryCard comparison", () => {
     expect(onCompare).toHaveBeenCalledOnce();
   });
 
-  it("leaves Compare out of a multi-step session, which can still be repeated", () => {
-    renderCard(makeEntry({ clientName: "Anna K.", steps: [makeBleachStep(), makeColorStep()] }));
-    expect(screen.getByRole("button", { name: "Repeat formula" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Compare" })).toBeNull();
+  it("offers Compare on a multi-step session too, against Complex Coloring's session A", () => {
+    const session = makeEntry({ clientName: "Anna K.", steps: [makeBleachStep(), makeColorStep()] });
+    const onCompare = renderCard(session);
+    fireEvent.click(screen.getByRole("button", { name: "Compare" }));
+    expect(onCompare).toHaveBeenCalledOnce();
+    cleanup();
+
+    // A pinned formula (calculator) doesn't make a session's button "Compare with A"...
+    renderCard(session, vi.fn(), true, false);
+    expect(screen.getByRole("button", { name: "Compare" })).toBeInTheDocument();
+    cleanup();
+    // ...a pinned session does.
+    renderCard(session, vi.fn(), false, true);
+    expect(screen.getByRole("button", { name: "Compare with A" })).toBeInTheDocument();
   });
 
   it("offers Compare with A while a comparison is on", () => {

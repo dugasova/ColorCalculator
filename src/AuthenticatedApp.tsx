@@ -19,6 +19,7 @@ import {
 } from "./history";
 import type { FavoriteFormulaRecipe } from "./favoriteFormulas";
 import { comparedFormulaFromHistory, type ComparedFormula } from "./components/FormulaCalculator/formulaComparison";
+import { comparedSessionFromHistory, type ComparedSession } from "./components/ComplexColoring/sessionComparison";
 import { trackEvent } from "./productAnalytics";
 import { LanguageSwitcher } from "./components/LanguageSwitcher/LanguageSwitcher";
 import { ThemeSwitcher } from "./components/ThemeSwitcher/ThemeSwitcher";
@@ -87,6 +88,9 @@ export function AuthenticatedApp({ user, isAdmin }: { user: User; isAdmin: boole
   const [pinnedFormula, setPinnedFormula] = useState<ComparedFormula | null>(null);
   // The saved visit formula B was repeated from (History's Compare), so B shows its date.
   const [comparedVisit, setComparedVisit] = useState<ComparedFormula | null>(null);
+  // The same pair for Complex Coloring: session A and the saved visit B was repeated from.
+  const [pinnedSession, setPinnedSession] = useState<ComparedSession | null>(null);
+  const [comparedSessionVisit, setComparedSessionVisit] = useState<ComparedSession | null>(null);
   const [isChangePasswordOpen, setIsChangePasswordOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -152,10 +156,23 @@ export function AuthenticatedApp({ user, isAdmin }: { user: User; isAdmin: boole
   // With no comparison on, the visit becomes A, and repeating it into the calculator makes
   // the same formula B, which the colorist then changes (more gray, another shade...).
   // With A already pinned, the visit is repeated as B instead: two visits side by side.
+  // A multi-step visit does the same in Complex Coloring, against session A.
   const handleCompare = (entry: FormulaHistoryEntry) => {
     const visit = comparedFormulaFromHistory(entry, brands);
     const request = buildRepeatFormulaRequest(entry, brands);
-    if (visit === null || request === null) return;
+    if (visit === null || request === null) {
+      const sessionVisit = comparedSessionFromHistory(entry, brands);
+      const sessionRequest = buildRepeatSessionRequest(entry, brands);
+      if (sessionVisit === null || sessionRequest === null) return;
+      const sessionAsB = pinnedSession !== null;
+      if (!sessionAsB) setPinnedSession(sessionVisit);
+      setComparedSessionVisit(sessionVisit);
+      setRepeatSessionRequest(sessionRequest);
+      navigate("/");
+      setView("complex");
+      trackEvent("formula_compared", { source: sessionAsB ? "history_session_b" : "history_session" });
+      return;
+    }
     const asB = pinnedFormula !== null;
     if (!asB) setPinnedFormula(visit);
     setComparedVisit(visit);
@@ -168,6 +185,11 @@ export function AuthenticatedApp({ user, isAdmin }: { user: User; isAdmin: boole
   const handlePinnedFormulaChange = (formula: ComparedFormula | null) => {
     setPinnedFormula(formula);
     if (formula === null) setComparedVisit(null);
+  };
+
+  const handlePinnedSessionChange = (session: ComparedSession | null) => {
+    setPinnedSession(session);
+    if (session === null) setComparedSessionVisit(null);
   };
 
   // Mirrors handleRepeat above: FavoritesPage only picks which recipe, the actual
@@ -294,6 +316,9 @@ export function AuthenticatedApp({ user, isAdmin }: { user: User; isAdmin: boole
                           appliedBy={user.email ?? "unknown"}
                           repeatRequest={repeatSessionRequest}
                           onSaved={handleFormulaSaved}
+                          pinnedSession={pinnedSession}
+                          onPinnedSessionChange={handlePinnedSessionChange}
+                          comparedVisit={comparedSessionVisit}
                         />
                       )}
                       {view === "prepigment" && <PrePigmentationCalculator />}
@@ -302,6 +327,7 @@ export function AuthenticatedApp({ user, isAdmin }: { user: User; isAdmin: boole
                           onRepeat={handleRepeat}
                           onCompare={handleCompare}
                           isComparing={pinnedFormula !== null}
+                          isComparingSession={pinnedSession !== null}
                           isAdmin={isAdmin}
                           currentUserEmail={user.email ?? ""}
                         />
