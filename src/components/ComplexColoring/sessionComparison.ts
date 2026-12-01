@@ -6,6 +6,7 @@ import { formatStepZoneLabel } from "../../format/formatStepZone";
 import {
   buildRepeatFormulaRequest,
   buildRepeatSessionRequest,
+  resolveStepBrand,
   type FormulaHistoryEntry,
   type HistoryStep,
 } from "../../history";
@@ -19,7 +20,9 @@ export interface ComparedSession {
   // Set when the session is a saved visit: the day it was applied, null if History has no
   // date. Unset for a session taken from the page.
   visitDate?: string | null;
-  steps: HistoryStep[];
+  // In on-screen order; null for a step card that has no result yet, so the steps after it
+  // keep their numbers.
+  steps: (HistoryStep | null)[];
   totalProcessingMinutes: number;
   productCost: number | null;
   servicePrice: number | null;
@@ -72,11 +75,13 @@ function stepMix(step: HistoryStep): string {
       {
         targetShade: step.targetShade,
         result: step.result,
-        additionalShade: step.additionalShade,
+        // Steps saved before these fields existed read them as undefined, not null: a
+        // non-null `blend` would take the blend branch (see repeatFormula's reconstructColorMix).
+        additionalShade: step.additionalShade ?? null,
         additionalShadeGrams: step.additionalShadeGrams ?? 0,
         additionalShade2: step.additionalShade2 ?? null,
         additionalShade2Grams: step.additionalShade2Grams ?? 0,
-        blend: step.blend,
+        blend: step.blend ?? null,
         naturalBase: step.naturalBase ?? null,
         correctorSelection: step.correctorSelection,
       },
@@ -110,8 +115,8 @@ export function compareSessions(a: ComparedSession, b: ComparedSession): Compari
   const rows: ComparisonRow[] = [];
   const count = Math.max(a.steps.length, b.steps.length);
   for (let index = 0; index < count; index++) {
-    const stepA = a.steps.at(index);
-    const stepB = b.steps.at(index);
+    const stepA = a.steps.at(index) ?? null;
+    const stepB = b.steps.at(index) ?? null;
     const stepLabel = i18n.t("comparison.stepLabel", { number: index + 1 });
     rows.push(row(`step${index + 1}`, stepLabel, stepA ? stepWhat(stepA) : NONE, stepB ? stepWhat(stepB) : NONE));
     for (const [id, labelKey, value] of STEP_ROWS) {
@@ -138,13 +143,23 @@ export function compareSessions(a: ComparedSession, b: ComparedSession): Compari
   return { shared: [], rows };
 }
 
+// Money is recalculated live with today's prices per gram, so it can differ from a saved
+// visit nobody has edited: it doesn't count when deciding whether B is still that visit.
+const LIVE_PRICED_ROWS = new Set(["productCost", "servicePrice"]);
+
+// Whether the live session is still exactly the saved visit it was repeated from.
 export function isSameSession(a: ComparedSession, b: ComparedSession): boolean {
-  return compareSessions(a, b).rows.every(comparisonRow => !comparisonRow.differs);
+  return compareSessions(a, b).rows.every(
+    comparisonRow => LIVE_PRICED_ROWS.has(comparisonRow.id) || !comparisonRow.differs,
+  );
 }
 
 // The bar's short name for a session: its steps, "Lightening + Coloring".
 export function sessionSummary(session: ComparedSession): string {
-  return session.steps.map(stepKindLabel).join(" + ");
+  return session.steps
+    .filter((step): step is HistoryStep => step !== null)
+    .map(stepKindLabel)
+    .join(" + ");
 }
 
 // A saved multi-step visit as session A: what was done then, exactly as History recorded
@@ -158,7 +173,13 @@ export function comparedSessionFromHistory(
   if (buildRepeatSessionRequest(entry, brands) === null) return null;
   return {
     visitDate: entry.appliedAt?.toDate().toLocaleDateString() ?? null,
-    steps: entry.steps,
+    // A step saved before stock tracking has no brandId: found by name, as Repeat does, so
+    // its corrector reads the same as in the repeated B.
+    steps: entry.steps.map(step =>
+      step.kind === "color" && step.brandId === undefined
+        ? { ...step, brandId: resolveStepBrand(step, brands)?.id }
+        : step,
+    ),
     totalProcessingMinutes: entry.steps.reduce((sum, step) => sum + step.processingMinutes, 0),
     productCost: entry.productCost,
     servicePrice: entry.servicePrice,

@@ -239,6 +239,8 @@ export function comparisonColumnLabel(column: "A" | "B", formula: { visitDate?: 
 
 // Whether the live formula is still exactly the saved visit it was repeated from: every
 // row reads the same. Once the colorist changes anything it is no longer that visit.
+// The product cost is recalculated live with today's price per gram, so it can differ
+// from a saved visit nobody has edited: it doesn't count here.
 export function isSameFormula(a: ComparedFormula, b: ComparedFormula): boolean {
-  return compareFormulas(a, b).rows.every(row => !row.differs);
+  return compareFormulas(a, b).rows.every(row => row.id === "productCost" || !row.differs);
 }

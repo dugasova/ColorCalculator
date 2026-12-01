@@ -263,15 +263,16 @@ export default function ComplexColoringCalculator({
         <SessionComparisonPanel
           pinned={pinnedSession}
           current={{
-            steps: orderedSteps,
+            steps: scaffold.map(s => computedSteps[s.id] ?? null),
             totalProcessingMinutes,
             productCost: totalProductCost,
             servicePrice: servicePrice ?? null,
           }}
           visit={comparedVisit}
           onPin={session => {
+            // A new comparison only: "Make the current version A" re-pins the same one.
+            if (pinnedSession === null) trackEvent("formula_compared", { source: "complex" });
             onPinnedSessionChange(session);
-            trackEvent("formula_compared", { source: "complex" });
           }}
           onClear={() => onPinnedSessionChange(null)}
         />
