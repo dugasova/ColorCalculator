@@ -18,6 +18,7 @@ interface ClientVisitsModalProps {
   onRepeat: (entry: FormulaHistoryEntry) => void;
   onCompare?: (entry: FormulaHistoryEntry) => void;
   isComparing?: boolean;
+  isComparingSession?: boolean;
 }
 
 // One client's full visit list, opened from a ClientGroupList card. Owns no state: the
@@ -34,6 +35,7 @@ export function ClientVisitsModal({
   onRepeat,
   onCompare,
   isComparing = false,
+  isComparingSession = false,
 }: ClientVisitsModalProps) {
   const { t } = useTranslation();
 
@@ -57,6 +59,7 @@ export function ClientVisitsModal({
             onRepeat={() => onRepeat(entry)}
             onCompare={onCompare !== undefined ? () => onCompare(entry) : undefined}
             isComparing={isComparing}
+            isComparingSession={isComparingSession}
           />
         ))}
       </ul>

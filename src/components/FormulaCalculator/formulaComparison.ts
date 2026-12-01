@@ -18,6 +18,7 @@ import {
 import type { Brand, BrandId } from "../../engine/brands";
 import { buildRepeatFormulaRequest, resolveStepBrand, type FormulaHistoryEntry } from "../../history";
 import type { FormulaHair, FormulaMix, FormulaProduct } from "./formulaResultsModel";
+import type { Comparison, ComparisonRow } from "../common/ComparisonPanel";
 
 // One formula as the comparison sees it: everything the simple calculator shows in its
 // results panel, frozen at the moment it was taken. Formula A is pinned like this and
@@ -36,21 +37,8 @@ export interface ComparedFormula {
   productCost: number | null;
 }
 
-export interface ComparisonRow {
-  // Stable id, also the i18n label key's last segment.
-  id: string;
-  label: string;
-  a: string;
-  b: string;
-  differs: boolean;
-}
-
-export interface FormulaComparison {
-  // Hair and zone rows that are the same for both formulas, shown once above the table.
-  shared: ComparisonRow[];
-  // Every other row, side by side; hair and zone rows join them when they differ.
-  rows: ComparisonRow[];
-}
+export type { ComparisonRow } from "../common/ComparisonPanel";
+export type FormulaComparison = Comparison;
 
 const NONE = "—";
 
@@ -240,7 +228,7 @@ export function comparedFormulaFromHistory(
 
 // A column's header: "A (visit 12.11.2026)" for a saved visit, "A (pinned)" / "B (current)"
 // otherwise.
-export function comparisonColumnLabel(column: "A" | "B", formula: ComparedFormula): string {
+export function comparisonColumnLabel(column: "A" | "B", formula: { visitDate?: string | null }): string {
   if (formula.visitDate === undefined) {
     return i18n.t(column === "A" ? "comparison.formulaA" : "comparison.formulaB");
   }

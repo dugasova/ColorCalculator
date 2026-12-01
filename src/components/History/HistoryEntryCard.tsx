@@ -17,6 +17,8 @@ export interface HistoryEntryCardProps {
   onCompare?: () => void;
   // A comparison is on: Compare puts this visit next to formula A as B ("Compare with A").
   isComparing?: boolean;
+  // The same for a multi-step visit, which compares in Complex Coloring.
+  isComparingSession?: boolean;
 }
 
 function FormattedSessionText({ text }: { text: string }) {
@@ -47,6 +49,7 @@ export function HistoryEntryCard({
   onRepeat,
   onCompare,
   isComparing = false,
+  isComparingSession = false,
 }: HistoryEntryCardProps) {
   const { t } = useTranslation();
   const brands = usePalette();
@@ -182,9 +185,13 @@ export function HistoryEntryCard({
               {t("history.repeat")}
             </button>
           )}
-          {isSimpleRepeat && onCompare !== undefined && (
+          {canRepeat && onCompare !== undefined && (
             <button type="button" className="button button--secondary history__entry-repeat" onClick={onCompare}>
-              {t(isComparing ? "comparison.compareWithA" : "comparison.compareVisit")}
+              {t(
+                (isSimpleRepeat ? isComparing : isComparingSession)
+                  ? "comparison.compareWithA"
+                  : "comparison.compareVisit",
+              )}
             </button>
           )}
         </div>
