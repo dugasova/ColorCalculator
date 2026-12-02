@@ -431,7 +431,7 @@ describe("LOREAL_MAJIREL_CHART High Lift / Majiblond Ultra overrides", () => {
   });
 
   it("end-to-end: a real High Lift shade lifts as far as 40vol allows and reports that level", () => {
-    const shade = LOREAL_MAJIREL_CHART.find(s => s.code === ".1");
+    const shade = LOREAL_MAJIREL_CHART.find(s => s.code === ".12");
     // Starting from level 6, should lift up to 5 levels with 40 vol
     const result = calculateFullFormula({ startLevel: 6, targetShade: shade!, grayPercent: 0, totalGrams: 60 });
 
@@ -488,5 +488,51 @@ describe("LOREAL_INOA_CHART", () => {
     expect(
       LOREAL_INOA_CHART.every(s => s.fixedMixingRatio?.colorParts === 1 && s.fixedMixingRatio.developerParts === 1),
     ).toBe(true);
+  });
+});
+
+describe("LOREAL_MAJIREL_CHART official palette", () => {
+  const shade = (code: string) => LOREAL_MAJIREL_CHART.find(s => s.code === code);
+  const tones = (code: string) => [shade(code)?.tone, shade(code)?.secondaryTone];
+
+  it("holds exactly the New Majirel chart's 74 numbered shades plus 5 High Lift", () => {
+    expect(LOREAL_MAJIREL_CHART).toHaveLength(79);
+    expect(new Set(LOREAL_MAJIREL_CHART.map(s => s.code)).size).toBe(79);
+    expect(LOREAL_MAJIREL_CHART.filter(s => s.level === 12)).toHaveLength(5);
+  });
+
+  it("drops the shades the 2025 chart no longer shows", () => {
+    const removed = [
+      "2.10",
+      "4.15",
+      "4.45",
+      "5.1",
+      "5.5",
+      "6.11",
+      "6.13",
+      "6.35",
+      "6.4",
+      "6.5",
+      "7.03",
+      "7.11",
+      "8.03",
+      "8.8",
+      "9.0",
+      "9.31",
+      ".1",
+    ];
+    for (const code of removed) {
+      expect(shade(code)).toBeUndefined();
+    }
+  });
+
+  it("reads a 0 second digit as an intensifier and maps the new reflects", () => {
+    expect(tones("4.20")).toEqual(["violet", undefined]);
+    expect(tones("5.60")).toEqual(["red", undefined]);
+    expect(tones("6.66")).toEqual(["red", "red"]);
+    expect(tones("7.18")).toEqual(["ash", "chocolate"]);
+    expect(tones("9.03")).toEqual(["natural", "gold"]);
+    expect(tones(".12")).toEqual(["ash", "violet"]);
+    expect(shade(".12")?.name).toBe("Ash Violet");
   });
 });
