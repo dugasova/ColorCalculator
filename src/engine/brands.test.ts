@@ -3,7 +3,7 @@ import { calculateFullFormula } from "./formula";
 import { IGORA_VIBRANCE_CHART, IGORA_ROYAL_CHART } from "./brands/igora";
 import { REDKEN_COLOR_GELS_OILS_CHART } from "./brands/redken";
 import { WELLA_SHADE_CHART, WELLA_COLOR_TOUCH_CHART } from "./brands/wella";
-import { LOREAL_MAJIREL_CHART } from "./brands/loreal";
+import { LOREAL_INOA_CHART, LOREAL_MAJIREL_CHART } from "./brands/loreal";
 import { MATRIX_SOCOLOR_CHART, MATRIX_SUPER_SYNC_CHART } from "./brands/matrix";
 import { BRANDS } from "./brands";
 import type { Level } from "./levels";
@@ -453,5 +453,40 @@ describe("Wella Color Touch mixing ratio choices", () => {
       ]);
       expect(shade.mixingRatioChoices![0]).toEqual(shade.fixedMixingRatio);
     }
+  });
+});
+
+describe("LOREAL_INOA_CHART", () => {
+  const shade = (code: string) => LOREAL_INOA_CHART.find(s => s.code === code);
+  const tones = (code: string) => [shade(code)?.tone, shade(code)?.secondaryTone];
+
+  it("holds exactly the official iNOA Colour Palette's 88 shades", () => {
+    expect(LOREAL_INOA_CHART).toHaveLength(88);
+    expect(new Set(LOREAL_INOA_CHART.map(s => s.code)).size).toBe(88);
+    for (const code of ["8.8", "7.2", "8.2", "10.2", "7.7", "8.7", "8.9", "10.8", "8.23`"]) {
+      expect(shade(code)).toBeUndefined();
+    }
+  });
+
+  it("reads .2 as iridescent violet, .7 as matte and .8 as mocha (a cool brown)", () => {
+    expect(tones("9.2")).toEqual(["violet", undefined]);
+    expect(tones("7.23")).toEqual(["violet", "gold"]);
+    expect(tones("5.17")).toEqual(["ash", "matt"]);
+    expect(tones("7.8")).toEqual(["chocolate", undefined]);
+    expect(tones("5.18")).toEqual(["ash", "chocolate"]);
+    expect(tones("4.15")).toEqual(["ash", "mahogany"]);
+    expect(tones("7.43")).toEqual(["copper", "gold"]);
+  });
+
+  it("treats a 0 second digit as an intensifier and .3F as a gold fundamental", () => {
+    expect(tones("6.40")).toEqual(["copper", undefined]);
+    expect(tones("5.60")).toEqual(["red", undefined]);
+    expect(tones("9.3F")).toEqual(["natural", "gold"]);
+  });
+
+  it("mixes every shade 1:1", () => {
+    expect(
+      LOREAL_INOA_CHART.every(s => s.fixedMixingRatio?.colorParts === 1 && s.fixedMixingRatio.developerParts === 1),
+    ).toBe(true);
   });
 });
