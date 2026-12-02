@@ -28,24 +28,33 @@ const MAJIBLOND_ULTRA_PROCESSING_MINUTES = 50;
 // 1:1.5 with developer (never diff-based), and developer volume is picked by
 // the shared lift-ladder logic, same as Koleston Perfect.
 //
-// Transcribed from L'Oréal's official 74-shade Majirel chart (level.reflect dot
-// notation, e.g. "6.34"; a bare level with no dot, e.g. "6", is a distinct real
-// shade too — Majirel sells both "6" and "6.0" as separate products at several
-// levels). The reflect digit right after the dot maps to `tone`; a second digit,
-// if present, maps to `secondaryTone` (informational only — the calculation
-// engine only reads `tone`). Reflect digits: 0 natural, 1 ash, 2 iridescent,
-// 3 gold, 4 copper, 5 mahogany, 6 red, 8 mocha (the real Majirel range has no
-// standalone .7 or .9 shades). ToneFamily has no 'iridescent'/'mocha' entries,
-// so those are mapped onto the closest member: iridescent -> 'violet' (matches
-// its actual violet-blue hue, unlike the olive-green 'matt' family), mocha ->
-// 'chocolate' (a warm neutral brown, unlike the cool blue-violet 'pearl' family).
+// Transcribed from L'Oréal Professionnel's official "The Majirel colour palette" (New
+// Majirel, 2025 relaunch; printed A3 chart "33547 NEW Majirel Printed Shade Chart_A3_v2",
+// last revised 2025-11-04, published by the UK distributor Salon Services:
+// salon-services.com/.../1-PDF/brands/loreal/Majirel-Shade-Chart.pdf), every numbered
+// shade it shows and nothing else. Level.reflect dot notation, e.g. "6.34"; a bare level
+// with no dot, e.g. "6", is a distinct real shade too — Majirel sells both "6" and "6.0"
+// as separate products at several levels. The reflect digit right after the dot maps to
+// `tone`; a second digit, if present, maps to `secondaryTone` (informational only — the
+// calculation engine only reads `tone`), except a second digit 0, which only intensifies
+// the first reflect (4.20, 5.60) and sets no secondaryTone. Reflect digits: 0 natural,
+// 1 ash, 2 iridescent, 3 gold, 4 copper, 5 mahogany, 6 red, 8 mocha (the range has no
+// standalone .7 or .9 shades). ToneFamily has no 'iridescent'/'mocha' entries, so those
+// are mapped onto the closest member: iridescent -> 'violet' (matches its actual
+// violet-blue hue, unlike the olive-green 'matt' family), mocha -> 'chocolate' (a warm
+// neutral brown, unlike the cool blue-violet 'pearl' family). The chart's "Warm Brown"
+// (.31, .32, .52) and "Cool Brown" (.13, .18, .15, .23) column headings only group
+// shades; the digits still decide the tones.
+//
+// Not transcribed: Clear (an unpigmented diluent, no level), Cool Cover (its 6.1/7.1/8.1
+// would collide with the main range's codes inside line 'majirel' — needs its own line),
+// and the Majirel Boosters, which live in ../correctorProducts.ts.
 const majirelShades: Shade[] = [
   // Level 1
   { code: "1", level: 1, tone: "natural" },
 
   // Level 2
   { code: "2", level: 2, tone: "natural" },
-  { code: "2.10", level: 2, tone: "ash", secondaryTone: "natural" },
 
   // Level 3
   { code: "3", level: 3, tone: "natural" },
@@ -53,50 +62,48 @@ const majirelShades: Shade[] = [
   // Level 4
   { code: "4", level: 4, tone: "natural" },
   { code: "4.0", level: 4, tone: "natural" },
-  { code: "4.15", level: 4, tone: "ash", secondaryTone: "mahogany" },
+  { code: "4.20", level: 4, tone: "violet" },
   { code: "4.3", level: 4, tone: "gold" },
   { code: "4.35", level: 4, tone: "gold", secondaryTone: "mahogany" },
-  { code: "4.45", level: 4, tone: "copper", secondaryTone: "mahogany" },
   { code: "4.56", level: 4, tone: "mahogany", secondaryTone: "red" },
   { code: "4.8", level: 4, tone: "chocolate" },
 
   // Level 5
   { code: "5", level: 5, tone: "natural" },
   { code: "5.0", level: 5, tone: "natural" },
-  { code: "5.1", level: 5, tone: "ash" },
   { code: "5.12", level: 5, tone: "ash", secondaryTone: "violet" },
+  { code: "5.15", level: 5, tone: "ash", secondaryTone: "mahogany" },
+  { code: "5.18", level: 5, tone: "ash", secondaryTone: "chocolate" },
+  { code: "5.26", level: 5, tone: "violet", secondaryTone: "red" },
   { code: "5.3", level: 5, tone: "gold" },
   { code: "5.32", level: 5, tone: "gold", secondaryTone: "violet" },
   { code: "5.35", level: 5, tone: "gold", secondaryTone: "mahogany" },
   { code: "5.4", level: 5, tone: "copper" },
-  { code: "5.5", level: 5, tone: "mahogany" },
   { code: "5.52", level: 5, tone: "mahogany", secondaryTone: "violet" },
+  { code: "5.60", level: 5, tone: "red" },
   { code: "5.8", level: 5, tone: "chocolate" },
 
   // Level 6
   { code: "6", level: 6, tone: "natural" },
   { code: "6.0", level: 6, tone: "natural" },
   { code: "6.1", level: 6, tone: "ash" },
-  { code: "6.11", level: 6, tone: "ash", secondaryTone: "ash" },
-  { code: "6.13", level: 6, tone: "ash", secondaryTone: "gold" },
   { code: "6.23", level: 6, tone: "violet", secondaryTone: "gold" },
   { code: "6.3", level: 6, tone: "gold" },
   { code: "6.32", level: 6, tone: "gold", secondaryTone: "violet" },
   { code: "6.34", level: 6, tone: "gold", secondaryTone: "copper" },
-  { code: "6.35", level: 6, tone: "gold", secondaryTone: "mahogany" },
-  { code: "6.4", level: 6, tone: "copper" },
   { code: "6.45", level: 6, tone: "copper", secondaryTone: "mahogany" },
   { code: "6.46", level: 6, tone: "copper", secondaryTone: "red" },
-  { code: "6.5", level: 6, tone: "mahogany" },
+  { code: "6.64", level: 6, tone: "red", secondaryTone: "copper" },
+  { code: "6.66", level: 6, tone: "red", secondaryTone: "red" },
   { code: "6.8", level: 6, tone: "chocolate" },
 
   // Level 7
   { code: "7", level: 7, tone: "natural" },
   { code: "7.0", level: 7, tone: "natural" },
-  { code: "7.03", level: 7, tone: "natural", secondaryTone: "gold" },
   { code: "7.1", level: 7, tone: "ash" },
-  { code: "7.11", level: 7, tone: "ash", secondaryTone: "ash" },
+  { code: "7.12", level: 7, tone: "ash", secondaryTone: "violet" },
   { code: "7.13", level: 7, tone: "ash", secondaryTone: "gold" },
+  { code: "7.18", level: 7, tone: "ash", secondaryTone: "chocolate" },
   { code: "7.23", level: 7, tone: "violet", secondaryTone: "gold" },
   { code: "7.3", level: 7, tone: "gold" },
   { code: "7.31", level: 7, tone: "gold", secondaryTone: "ash" },
@@ -104,43 +111,48 @@ const majirelShades: Shade[] = [
   { code: "7.4", level: 7, tone: "copper" },
   { code: "7.43", level: 7, tone: "copper", secondaryTone: "gold" },
   { code: "7.44", level: 7, tone: "copper", secondaryTone: "copper" },
+  { code: "7.45", level: 7, tone: "copper", secondaryTone: "mahogany" },
   { code: "7.8", level: 7, tone: "chocolate" },
 
   // Level 8
   { code: "8", level: 8, tone: "natural" },
   { code: "8.0", level: 8, tone: "natural" },
-  { code: "8.03", level: 8, tone: "natural", secondaryTone: "gold" },
   { code: "8.04", level: 8, tone: "natural", secondaryTone: "copper" },
   { code: "8.1", level: 8, tone: "ash" },
   { code: "8.11", level: 8, tone: "ash", secondaryTone: "ash" },
   { code: "8.13", level: 8, tone: "ash", secondaryTone: "gold" },
+  { code: "8.21", level: 8, tone: "violet", secondaryTone: "ash" },
   { code: "8.3", level: 8, tone: "gold" },
   { code: "8.31", level: 8, tone: "gold", secondaryTone: "ash" },
   { code: "8.34", level: 8, tone: "gold", secondaryTone: "copper" },
   { code: "8.43", level: 8, tone: "copper", secondaryTone: "gold" },
-  { code: "8.8", level: 8, tone: "chocolate" },
 
   // Level 9
   { code: "9", level: 9, tone: "natural" },
-  { code: "9.0", level: 9, tone: "natural" },
+  { code: "9.03", level: 9, tone: "natural", secondaryTone: "gold" },
   { code: "9.1", level: 9, tone: "ash" },
+  { code: "9.11", level: 9, tone: "ash", secondaryTone: "ash" },
+  { code: "9.12", level: 9, tone: "ash", secondaryTone: "violet" },
   { code: "9.13", level: 9, tone: "ash", secondaryTone: "gold" },
   { code: "9.22", level: 9, tone: "violet", secondaryTone: "violet" },
   { code: "9.3", level: 9, tone: "gold" },
-  { code: "9.31", level: 9, tone: "gold", secondaryTone: "ash" },
 
   // Level 10
   { code: "10", level: 10, tone: "natural" },
   { code: "10.1", level: 10, tone: "ash" },
+  { code: "10.12", level: 10, tone: "ash", secondaryTone: "violet" },
+  { code: "10.21", level: 10, tone: "violet", secondaryTone: "ash" },
   { code: "10.31", level: 10, tone: "gold", secondaryTone: "ash" },
 
   // High Lift / Majiblond Ultra -- 1:2 ratio, lift table, min start level, and fixed
   // processing time encoded once below via LOREAL_MAJIREL_CHART's own post-processing
   // map, not repeated per shade here. Real tube codes have no leading depth digit --
-  // `name` carries the chart's own descriptor instead of a marketing name.
+  // `name` carries the chart's own descriptor instead of a marketing name. The chart
+  // names Ash Violet without a code; ".12" (ash, then iridescent) is inferred from
+  // Majirel's reflect numbering, not printed on the chart.
   { code: ".0", level: 12, tone: "natural", name: "Neutral" },
-  { code: ".1", level: 12, tone: "ash", name: "Ash" },
   { code: ".11", level: 12, tone: "ash", secondaryTone: "ash", name: "Ash+" },
+  { code: ".12", level: 12, tone: "ash", secondaryTone: "violet", name: "Ash Violet" },
   { code: ".13", level: 12, tone: "ash", secondaryTone: "gold", name: "Beige" },
   { code: ".2", level: 12, tone: "violet", name: "Violet" },
 ];
