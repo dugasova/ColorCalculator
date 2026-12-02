@@ -3,6 +3,30 @@
 All notable changes to Formulist. Versions follow [SemVer](https://semver.org/); see
 "Releasing" in the README for the process.
 
+## 0.16.0 — 2026-12-02
+
+- Calculator redesign:
+  - the form is three numbered cards: client's hair, desired colour, amount of mix;
+  - level is a one-tap scale 1–10 (a repeated visit at 11–12 still shows its level);
+    gray has 0 / 25 / 50 / 75 / 100 % next to the exact field; zone is a switch
+    "Full head | Roots"; grams have − / +; hair condition folds into a summary;
+  - the shade can be picked from a palette of the line (levels as rows, tones as
+    columns, with swatches); List / Palette is remembered;
+  - a dark formula card on top of the results: shade, levels, mix, developer, ratio and
+    time. On a desktop the results stick beside the form; on a phone or tablet a bar
+    under the top bar shows the mix in short ("6AB-20g 6NN-10g 6%(20vol) 40g") and
+    scrolls to the results;
+  - Save comes first, then Copy / WhatsApp / Telegram;
+  - narrow phones (from 320 px, in Ukrainian too) have no horizontal scroll.
+- L'Oréal INOA follows the official iNOA Colour Palette: its 88 shades, with .2 read
+  as iridescent violet, .7 as matte and .8 as mocha; .3F gold fundamentals added.
+  `npm run migrate:repair-inoa` brings a salon's palette in Firestore up to it.
+- Complex Coloring: two sessions can be compared side by side, like formulas in the
+  calculator. History's multi-step visits have "Compare" too.
+- Thin, translucent scrollbars; the side panel shows its scrollbar only on hover.
+- Fix: comparing an old multi-step visit no longer crashes the screen; the repeated
+  visit keeps its date when only today's prices differ.
+
 ## 0.15.0 — 2026-11-27
 
 - Bleach: a lift too big for one session is planned over several (at most 3 levels per
