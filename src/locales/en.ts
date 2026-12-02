@@ -654,6 +654,8 @@ export const en = {
         "On levels 9–10 the gold shade is often thinned with clear 0/00 to lower its density.",
       lorealDiaColorShade:
         "Dia Color has no boosters (only Clear): add 5–15 g of an intense palette shade at the same level, e.g. {{shade}}.",
+      lorealCoolCoverNoWarm:
+        "Cool Cover is not mixed with warm boosters (Orange, Red, Magenta) or warm shades: they cancel its cool pigment and give an unpredictable muddy brown. Correct this cast with classic Majirel and its boosters.",
       lorealMajirelLightGreen:
         "A light green on levels 8–10: instead of a booster it is safer to add 5–15 g of a ready red or mahogany shade (.6, .5), e.g. {{shade}}, so the result does not turn bright pink.",
       wellaColorTouchBlueShade:
@@ -893,6 +895,7 @@ export const en = {
       title: "L'Oréal",
       points: [
         "Majirel: fixed 1:1.5 with developer, never level-based. 50 g tubes (not the usual 60 g).",
+        "Majirel Cool Cover: 1:1.5 with 20 or 30 vol, 35 min, 50 g tubes. On hair it reads about half a level darker than the same classic Majirel number. On porous or heavily lightened ends it can over-darken or turn grey-blue/greenish: dilute with classic Majirel or apply to the roots only. Cool boosters only (Blue, Violet, Green): warm ones turn it muddy brown.",
         "INOA: fixed 1:1. Standard 60 g tubes.",
         "Dia Light (ammonia-free gloss): 1:1.5 default, colorist can pick 1:2; developer choice of 6 or 10 vol. 50 g tubes.",
         "Dia Color (ammonia-free demi-permanent): fixed 1:1.5; Diactivateur 6, 9 (shown as 10) or 15 (shown as 13) vol. 60 ml tubes.",

@@ -24,6 +24,7 @@ const LINE_PERMANENCE: Record<string, PermanenceCategory> = {
   "koleston-perfect": "permanent",
   inoa: "permanent",
   majirel: "permanent",
+  "majirel-cool-cover": "permanent",
   royal: "permanent",
   "color-gels-oils": "permanent",
   "color-touch": "semi-permanent",

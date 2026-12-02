@@ -90,6 +90,9 @@ describe("formatCorrectiveTones", () => {
     expect(formatCorrectiveTones(result, { brandId: "loreal", line: "majirel" })).toBe(
       "2 g .1 or Booster Blue + 2 g .2 or Booster Violet",
     );
+    expect(formatCorrectiveTones(result, { brandId: "loreal", line: "majirel-cool-cover" })).toBe(
+      "2 g .1 or Booster Blue + 2 g .2 or Booster Violet",
+    );
     expect(formatCorrectiveTones(result, { brandId: "loreal", line: "dia-color" })).toBe("2 g .1 + 2 g .2");
     expect(formatToneWarning(result.toneWarning!, wella)).toContain("/8 or 0/88 + /6 or 0/66");
   });

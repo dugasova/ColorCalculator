@@ -81,6 +81,17 @@ const LOREAL_MAJIREL: CorrectorTable = {
   gold: { shade: ".3" },
 };
 
+// Majirel Cool Cover takes only the cool Majirel Boosters (Blue, Violet, Green). Warm
+// boosters (Orange, Red, Magenta) and warm shades would cancel its cool pigment, giving an
+// unpredictable muddy brown (colorist, 2026-12-02), so the warm tones have no entry here
+// and the Color Correction screen sends that correction to classic Majirel instead -- see
+// refusesWarmCorrectors below.
+const LOREAL_MAJIREL_COOL_COVER: CorrectorTable = {
+  matt: LOREAL_MAJIREL.matt,
+  ash: LOREAL_MAJIREL.ash,
+  violet: LOREAL_MAJIREL.violet,
+};
+
 const LOREAL_INOA: CorrectorTable = {
   matt: { shade: ".7", mixtone: "Mix Green" },
   ash: { shade: ".1", mixtone: "Mix Blue" },
@@ -222,6 +233,7 @@ const IGORA: CorrectorTable = {
 
 function lorealTable(line: string | null | undefined): CorrectorTable {
   if (line === "majirel") return LOREAL_MAJIREL;
+  if (line === "majirel-cool-cover") return LOREAL_MAJIREL_COOL_COVER;
   if (line === "inoa") return LOREAL_INOA;
   return LOREAL_SHADES_ONLY;
 }
@@ -231,6 +243,16 @@ function getCorrectorTable(brandId: BrandId | undefined, line: string | null | u
   if (brandId === "loreal") return lorealTable(line);
   if (brandId === "igora" && (line === "royal" || line === "vibrance")) return IGORA;
   return null;
+}
+
+// The corrective tones that warm a formula: what cancels an unwanted green (red), blue
+// (copper) or violet (gold).
+export const WARM_CORRECTIVE_TONES: ReadonlySet<ToneFamily> = new Set(["red", "copper", "gold", "mahogany"]);
+
+// Lines that must never take a warm corrector at all, booster or shade (see
+// LOREAL_MAJIREL_COOL_COVER above).
+export function refusesWarmCorrectors(brandId: BrandId | undefined, line: string | null | undefined): boolean {
+  return brandId === "loreal" && line === "majirel-cool-cover";
 }
 
 // `level` is the depth the corrector works at; without one, the mid-level product.

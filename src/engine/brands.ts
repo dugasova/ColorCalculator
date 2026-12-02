@@ -4,6 +4,7 @@ import { GENERIC_SHADE_CHART } from "./brands/generic";
 import { WELLA_SHADE_CHART, WELLA_COLOR_TOUCH_CHART } from "./brands/wella";
 import {
   LOREAL_MAJIREL_CHART,
+  LOREAL_MAJIREL_COOL_COVER_CHART,
   LOREAL_INOA_CHART,
   LOREAL_DIA_LIGHT_CHART,
   LOREAL_DIA_COLOR_CHART,
@@ -80,7 +81,13 @@ export const BRANDS: Record<BrandId, Brand> = {
   loreal: {
     id: "loreal",
     name: "L'Oréal",
-    shades: [...LOREAL_MAJIREL_CHART, ...LOREAL_INOA_CHART, ...LOREAL_DIA_LIGHT_CHART, ...LOREAL_DIA_COLOR_CHART],
+    shades: [
+      ...LOREAL_MAJIREL_CHART,
+      ...LOREAL_MAJIREL_COOL_COVER_CHART,
+      ...LOREAL_INOA_CHART,
+      ...LOREAL_DIA_LIGHT_CHART,
+      ...LOREAL_DIA_COLOR_CHART,
+    ],
     mixingRatio: getMixingRatio,
     pricePerGram: 0.2,
   },

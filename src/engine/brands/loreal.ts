@@ -174,6 +174,46 @@ export const LOREAL_MAJIREL_CHART: Shade[] = majirelShades.map(shade => ({
     : { fixedMixingRatio: { colorParts: 1, developerParts: 1.5 } }),
 }));
 
+// Majirel Cool Cover — Majirel's cool, gray-covering sub-range, from the "Cool Cover" block
+// of the same official 2025 palette as majirelShades above (11 shades). Its own line, not
+// part of 'majirel': its 6.1/7.1/8.1 share their codes with the main range, and a shade,
+// its stock record and its discontinued flag are all keyed by (line, code).
+//
+// Same mixing as Majirel (1:1.5, 50 g tubes, Oxydant Crème), but a fixed 35-minute process
+// whatever the gray percentage, and 20 vol rather than the engine's gentlest 10 vol for
+// same-depth-or-darker work (Cool Cover is mixed with 20 or 30 vol). No lift table: it is
+// a coverage range, not a lightener; lifting falls back to the shared ladder.
+//
+// "CC" is the range's cool fundamental and carries no reflect digit on the chart, so
+// natural/ash is an assumption: the engine calculates on `tone` alone (natural), and the
+// ash secondary only cools the swatch. .17 is ash then matte (L'Oréal's .7 is the
+// green-based matte reflect, as in INOA below). On hair Cool Cover reads about half a
+// level darker than the same classic Majirel number; levels stay as printed, and the
+// brand cheat sheet says so instead.
+const majirelCoolCoverShades: Shade[] = [
+  { code: "5CC", level: 5, tone: "natural", secondaryTone: "ash" },
+  { code: "6CC", level: 6, tone: "natural", secondaryTone: "ash" },
+  { code: "7CC", level: 7, tone: "natural", secondaryTone: "ash" },
+  { code: "8CC", level: 8, tone: "natural", secondaryTone: "ash" },
+  { code: "9CC", level: 9, tone: "natural", secondaryTone: "ash" },
+  { code: "5.1", level: 5, tone: "ash" },
+  { code: "6.1", level: 6, tone: "ash" },
+  { code: "7.1", level: 7, tone: "ash" },
+  { code: "8.1", level: 8, tone: "ash" },
+  { code: "5.17", level: 5, tone: "ash", secondaryTone: "matt" },
+  { code: "6.17", level: 6, tone: "ash", secondaryTone: "matt" },
+];
+
+const MAJIREL_COOL_COVER_PROCESSING_MINUTES = 35;
+
+export const LOREAL_MAJIREL_COOL_COVER_CHART: Shade[] = majirelCoolCoverShades.map(shade => ({
+  ...shade,
+  line: "majirel-cool-cover",
+  fixedMixingRatio: { colorParts: 1, developerParts: 1.5 },
+  fixedProcessingMinutes: MAJIREL_COOL_COVER_PROCESSING_MINUTES,
+  noLiftDeveloperVolume: 20,
+}));
+
 // INOA — ammonia-free permanent, oil-delivery system (ODS). Its defining trait
 // vs Majirel is an exact 1:1 mix ratio; developer volume is auto-picked the
 // same way as Majirel.
