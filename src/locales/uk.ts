@@ -140,6 +140,7 @@ export const uk: typeof en = {
     applicationZone: "Зона нанесення",
     applicationZoneFullHead: "Все волосся",
     applicationZoneRootTouchUp: "Прикореневе фарбування",
+    applicationZoneRootsShort: "Коріння",
     strandZone: {
       label: "Зона",
       roots: "Корені",

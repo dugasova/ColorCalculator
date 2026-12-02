@@ -9,7 +9,7 @@ test("a root touch-up is calculated, saved, found in History and repeated", asyn
 
   await chooseOption(page, "Starting level", "6");
   await chooseOption(page, "Shade", "8.1 ash");
-  await chooseOption(page, "Application", "Root touch-up");
+  await chooseOption(page, "Application", "Roots");
 
   // A root touch-up is 40 g of dye. Lifting 6 -> 8 mixes 1 : 1.5, so 60 g of developer.
   await expect(page.getByLabel("Color, g")).toHaveValue("40");
@@ -36,7 +36,7 @@ test("a root touch-up is calculated, saved, found in History and repeated", asyn
   ).toHaveText("6");
   await expect(page.getByLabel("Shade", { exact: true })).toHaveText(/^8\.1 ash/);
   await expect(page.getByRole("radiogroup", { name: "Application" }).getByRole("radio", { checked: true })).toHaveText(
-    "Root touch-up",
+    "Roots",
   );
   await expect(page.getByText("8.1- 40.0 g developer 60.0 g")).toBeVisible();
 });

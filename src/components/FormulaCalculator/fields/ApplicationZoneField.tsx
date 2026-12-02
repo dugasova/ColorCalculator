@@ -22,6 +22,8 @@ export function ApplicationZoneField({
     { value: "full-head", label: t("fields.applicationZoneFullHead") },
     { value: "root-touch-up", label: t("fields.applicationZoneRootTouchUp") },
   ];
+  // The switch has room for one short word: "Коріння" rather than "Прикореневе фарбування".
+  const shortOptions = [options[0], { value: "root-touch-up", label: t("fields.applicationZoneRootsShort") }];
   if (variant === "segmented") {
     const labelId = `applicationZone${idSuffix}-label`;
     return (
@@ -32,7 +34,7 @@ export function ApplicationZoneField({
         <ChoiceButtons
           labelledBy={labelId}
           variant="segmented"
-          options={options}
+          options={shortOptions}
           value={applicationZone}
           onChange={value => onApplicationZoneChange(value as ApplicationZone)}
         />

@@ -136,6 +136,7 @@ export const en = {
     applicationZone: "Application",
     applicationZoneFullHead: "Full head",
     applicationZoneRootTouchUp: "Root touch-up",
+    applicationZoneRootsShort: "Roots",
     strandZone: {
       label: "Zone",
       roots: "Roots",

@@ -177,8 +177,8 @@
 .choice-buttons--segmented .choice-buttons__option {
   min-height: 40px;
   padding: 0 16px;
-  /* "Прикореневе фарбування" goes onto two lines on a narrow phone instead of pushing
-     the page sideways. */
+  /* A long label goes onto two lines on a narrow phone instead of pushing the page
+     sideways. */
   white-space: normal;
   line-height: 1.2;
   border: 0;
