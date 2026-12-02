@@ -162,126 +162,120 @@ export const LOREAL_MAJIREL_CHART: Shade[] = majirelShades.map(shade => ({
     : { fixedMixingRatio: { colorParts: 1, developerParts: 1.5 } }),
 }));
 
-// INOA and Dia Light below are still approximated from publicly documented L'Oréal
-// Professionnel shade-numbering conventions, not transcribed byte-exact from an
-// official chart (unlike Majirel above, which is). Digit->name reading used across
-// these two lines: 0 natural, 1 cendré, 2 irisé, 3 doré, 4 cuivré, 5 acajou, 6
-// rouge/violine, 7 marron, 8 beige/perle, 9 cendré intense. ToneFamily has no
-// 'cendré'/'irisé'/'doré'/'cuivré'/'acajou'/'rouge'/'marron'/'beige'/'perle' entries,
-// so those French reflect names are approximated onto the closest ToneFamily member:
-// cendré -> 'ash', irisé -> 'matt' (or 'violet' as a secondary digit for a
-// stronger/double irisé), doré -> 'gold', cuivré -> 'copper' (also covers vénitien),
-// acajou -> 'mahogany', rouge/violine -> 'red' (or 'violet' for a double-violine
-// intensifier), marron -> 'chocolate', beige/perle -> 'pearl', cendré intense ->
-// 'slate-grey'.
-//
-// Dia Color (further below, after Dia Light) is a newer line and uses its own,
-// English-named digit convention instead, matching Majirel's reflect digits above
-// rather than INOA/Dia Light's French one: 1 ash, 2 iridescent -> 'violet', 3
-// golden -> 'gold', 4 copper, 5 mahogany, 6 red, 7 mat -> 'matt', 8 mocha ->
-// 'chocolate', 0 or no second digit natural.
-//
 // INOA — ammonia-free permanent, oil-delivery system (ODS). Its defining trait
 // vs Majirel is an exact 1:1 mix ratio; developer volume is auto-picked the
 // same way as Majirel.
+//
+// Transcribed from L'Oréal Professionnel's official "The iNOA Colour Palette" chart (UK,
+// capitalhairandbeauty.co.uk/Downloads/INOA-Color-Chart-2.pdf), every shade it shows and
+// nothing else. Reflect digits, from the chart's columns and the iNOA formulation guide's
+// "Dual coding system" (.1/B, .2/V, .3/G, .4/C, .5/Rv, .6/R, .7/Gr, .8/M): 0 natural,
+// 1 ash, 2 iridescent -> 'violet', 3 gold, 4 copper, 5 mahogany (red-violet), 6 red,
+// 7 matte (green) -> 'matt', 8 mocha -> 'chocolate' (a cool brown: the guide says mocha
+// "contains violet, blue and gold"). A second digit maps to `secondaryTone`; a 0 there
+// (.40, .60) only intensifies the first. ".3F" is a gold fundamental -- the chart's warm
+// counterpart of the .0 fundamentals for covering white hair -- so it is 'natural' with a
+// gold secondary tone. 6.40 (Rubilane), 5.60 (DM5), 5.62, 6.66 and 4.62 (Carmilane)
+// carry chromatic dyes the chart says must be used alone.
 const inoaShades: Shade[] = [
-  // level 1
+  // Level 1
   { code: "1", level: 1, tone: "natural" },
-  // level 2
+  // Level 2
   { code: "2", level: 2, tone: "natural" },
   // Level 3
   { code: "3", level: 3, tone: "natural" },
   // Level 4
   { code: "4", level: 4, tone: "natural" },
   { code: "4.0", level: 4, tone: "natural" },
-  { code: "4.3", level: 4, tone: "gold" },
   { code: "4.20", level: 4, tone: "violet" },
-  { code: "4.35", level: 4, tone: "gold" },
-  { code: "4.45", level: 4, tone: "copper" },
-  { code: "4.56", level: 4, tone: "mahogany" },
-  { code: "4.62", level: 4, tone: "mahogany" },
-  { code: "4.15", level: 4, tone: "chocolate" },
-  { code: "4.8", level: 4, tone: "pearl" },
-
+  { code: "4.3", level: 4, tone: "gold" },
+  { code: "4.35", level: 4, tone: "gold", secondaryTone: "mahogany" },
+  { code: "4.45", level: 4, tone: "copper", secondaryTone: "mahogany" },
+  { code: "4.56", level: 4, tone: "mahogany", secondaryTone: "red" },
+  { code: "4.62", level: 4, tone: "red", secondaryTone: "violet" }, // Carmilane
+  { code: "4.8", level: 4, tone: "chocolate" },
+  { code: "4.15", level: 4, tone: "ash", secondaryTone: "mahogany" },
   // Level 5
   { code: "5", level: 5, tone: "natural" },
   { code: "5.0", level: 5, tone: "natural" },
+  { code: "5.3F", level: 5, tone: "natural", secondaryTone: "gold" },
   { code: "5.1", level: 5, tone: "ash" },
   { code: "5.12", level: 5, tone: "ash", secondaryTone: "violet" },
   { code: "5.17", level: 5, tone: "ash", secondaryTone: "matt" },
-  { code: "5.25", level: 5, tone: "violet", secondaryTone: "mahogany" },
   { code: "5.3", level: 5, tone: "gold" },
   { code: "5.35", level: 5, tone: "gold", secondaryTone: "mahogany" },
   { code: "5.4", level: 5, tone: "copper" },
   { code: "5.5", level: 5, tone: "mahogany" },
-  { code: "5.6", level: 5, tone: "red" },
-  { code: "5.62", level: 5, tone: "red", secondaryTone: "violet" },
-  { code: "5.8", level: 5, tone: "pearl" },
+  { code: "5.60", level: 5, tone: "red" }, // DM5
+  { code: "5.62", level: 5, tone: "red", secondaryTone: "violet" }, // Carmilane
+  { code: "5.8", level: 5, tone: "chocolate" },
   { code: "5.15", level: 5, tone: "ash", secondaryTone: "mahogany" },
-  { code: "5.18", level: 5, tone: "ash", secondaryTone: "pearl" },
+  { code: "5.18", level: 5, tone: "ash", secondaryTone: "chocolate" },
+  { code: "5.25", level: 5, tone: "violet", secondaryTone: "mahogany" },
   { code: "5.32", level: 5, tone: "gold", secondaryTone: "violet" },
-
   // Level 6
+  { code: "6", level: 6, tone: "natural" },
   { code: "6.0", level: 6, tone: "natural" },
+  { code: "6.3F", level: 6, tone: "natural", secondaryTone: "gold" },
   { code: "6.1", level: 6, tone: "ash" },
   { code: "6.3", level: 6, tone: "gold" },
   { code: "6.34", level: 6, tone: "gold", secondaryTone: "copper" },
   { code: "6.35", level: 6, tone: "gold", secondaryTone: "mahogany" },
-  { code: "6.40", level: 6, tone: "copper" },
+  { code: "6.40", level: 6, tone: "copper" }, // Rubilane
   { code: "6.45", level: 6, tone: "copper", secondaryTone: "mahogany" },
   { code: "6.46", level: 6, tone: "copper", secondaryTone: "red" },
-  { code: "6.66", level: 6, tone: "red", secondaryTone: "red" },
+  { code: "6.66", level: 6, tone: "red", secondaryTone: "red" }, // Carmilane
   { code: "6.8", level: 6, tone: "chocolate" },
   { code: "6.13", level: 6, tone: "ash", secondaryTone: "gold" },
-  { code: "6.23", level: 6, tone: "matt", secondaryTone: "gold" },
-  { code: "6.32", level: 6, tone: "gold", secondaryTone: "matt" },
-
+  { code: "6.23", level: 6, tone: "violet", secondaryTone: "gold" },
+  { code: "6.32", level: 6, tone: "gold", secondaryTone: "violet" },
   // Level 7
   { code: "7", level: 7, tone: "natural" },
   { code: "7.0", level: 7, tone: "natural" },
+  { code: "7.3F", level: 7, tone: "natural", secondaryTone: "gold" },
   { code: "7.1", level: 7, tone: "ash" },
   { code: "7.11", level: 7, tone: "ash", secondaryTone: "ash" },
   { code: "7.3", level: 7, tone: "gold" },
   { code: "7.34", level: 7, tone: "gold", secondaryTone: "copper" },
   { code: "7.35", level: 7, tone: "gold", secondaryTone: "mahogany" },
   { code: "7.4", level: 7, tone: "copper" },
-  { code: "7.43", level: 7, tone: "copper", secondaryTone: "copper" },
+  { code: "7.43", level: 7, tone: "copper", secondaryTone: "gold" },
   { code: "7.44", level: 7, tone: "copper", secondaryTone: "copper" },
   { code: "7.8", level: 7, tone: "chocolate" },
   { code: "7.13", level: 7, tone: "ash", secondaryTone: "gold" },
   { code: "7.18", level: 7, tone: "ash", secondaryTone: "chocolate" },
+  { code: "7.23", level: 7, tone: "violet", secondaryTone: "gold" },
   { code: "7.31", level: 7, tone: "gold", secondaryTone: "ash" },
-  { code: "7.23", level: 7, tone: "pearl", secondaryTone: "gold" },
-
   // Level 8
   { code: "8", level: 8, tone: "natural" },
   { code: "8.0", level: 8, tone: "natural" },
+  { code: "8.3F", level: 8, tone: "natural", secondaryTone: "gold" },
   { code: "8.1", level: 8, tone: "ash" },
   { code: "8.11", level: 8, tone: "ash", secondaryTone: "ash" },
-  { code: "8.12", level: 8, tone: "ash", secondaryTone: "pearl" },
-  { code: "8.21", level: 8, tone: "pearl", secondaryTone: "ash" },
+  { code: "8.12", level: 8, tone: "ash", secondaryTone: "violet" },
+  { code: "8.21", level: 8, tone: "violet", secondaryTone: "ash" },
   { code: "8.3", level: 8, tone: "gold" },
   { code: "8.34", level: 8, tone: "gold", secondaryTone: "copper" },
   { code: "8.13", level: 8, tone: "ash", secondaryTone: "gold" },
-  { code: "8.23`", level: 8, tone: "pearl", secondaryTone: "gold" },
-  { code: "8.31", level: 8, tone: "copper" },
-
+  { code: "8.23", level: 8, tone: "violet", secondaryTone: "gold" },
+  { code: "8.31", level: 8, tone: "gold", secondaryTone: "ash" },
   // Level 9
   { code: "9", level: 9, tone: "natural" },
   { code: "9.0", level: 9, tone: "natural" },
+  { code: "9.3F", level: 9, tone: "natural", secondaryTone: "gold" },
   { code: "9.1", level: 9, tone: "ash" },
-  { code: "9.2", level: 9, tone: "pearl" },
-  { code: "9.12", level: 9, tone: "ash", secondaryTone: "pearl" },
+  { code: "9.11", level: 9, tone: "ash", secondaryTone: "ash" },
+  { code: "9.12", level: 9, tone: "ash", secondaryTone: "violet" },
+  { code: "9.2", level: 9, tone: "violet" },
   { code: "9.3", level: 9, tone: "gold" },
   { code: "9.13", level: 9, tone: "ash", secondaryTone: "gold" },
-  { code: "9.31", level: 9, tone: "ash", secondaryTone: "gold" },
-
+  { code: "9.31", level: 9, tone: "gold", secondaryTone: "ash" },
   // Level 10
   { code: "10", level: 10, tone: "natural" },
   { code: "10.1", level: 10, tone: "ash" },
   { code: "10.11", level: 10, tone: "ash", secondaryTone: "ash" },
-  { code: "10.12", level: 10, tone: "ash", secondaryTone: "pearl" },
-  { code: "10.21", level: 10, tone: "pearl", secondaryTone: "ash" },
+  { code: "10.12", level: 10, tone: "ash", secondaryTone: "violet" },
+  { code: "10.21", level: 10, tone: "violet", secondaryTone: "ash" },
 ];
 
 export const LOREAL_INOA_CHART: Shade[] = inoaShades.map(shade => ({
@@ -290,6 +284,15 @@ export const LOREAL_INOA_CHART: Shade[] = inoaShades.map(shade => ({
   fixedMixingRatio: { colorParts: 1, developerParts: 1 },
 }));
 
+// Dia Light below is still approximated from publicly documented L'Oréal Professionnel
+// shade-numbering conventions, not transcribed from an official chart. Digit->name
+// reading it uses: 0 natural, 1 cendré, 2 irisé, 3 doré, 4 cuivré, 5 acajou, 6
+// rouge/violine, 7 marron, 8 beige/perle, approximated onto ToneFamily as cendré ->
+// 'ash', irisé -> 'matt' (or 'violet' as a secondary digit), doré -> 'gold', cuivré ->
+// 'copper', acajou -> 'mahogany', rouge/violine -> 'red', marron -> 'chocolate',
+// beige/perle -> 'pearl'. (INOA above used the same reading until it was re-transcribed
+// from the official chart, which reads .2 as violet, .7 as matte and .8 as mocha.)
+//
 // Dia Light — ammonia-free demi-permanent gloss, deposit-only (tone-on-tone,
 // at most very slight lift/grey blending), so it skips the darkest levels.
 // Mixes 1:1.5 by default, with a manual option for 1:2 (both real Dia Light
@@ -389,7 +392,9 @@ export const LOREAL_DIA_LIGHT_CHART: Shade[] = diaLightShades.map(shade => ({
 // developer strengths, not a literal percentage match). Sold in 60 ml tubes (vs.
 // Dia Light/Dia Richesse's 50 g). Shade list transcribed from a search-indexed copy
 // of cmhairandbeauty.co.uk's Dia Color 60ml listing (the live page itself returned
-// HTTP 500 at transcription time).
+// HTTP 500 at transcription time). Its digits follow Majirel's English-named
+// convention: 1 ash, 2 iridescent -> 'violet', 3 golden -> 'gold', 4 copper, 5
+// mahogany, 6 red, 7 mat -> 'matt', 8 mocha -> 'chocolate', 0 or no second digit natural.
 const diaColorShades: Shade[] = [
   // Level 1
   { code: "1", level: 1, tone: "natural" },

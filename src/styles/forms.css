@@ -111,3 +111,168 @@
   gap: 6px;
   margin-top: -4px;
 }
+
+/* A field's caption when it labels a group of buttons rather than one control. */
+.field__label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+/* A field that spans the form's two columns (the level scale, the gray presets). */
+.field--wide {
+  grid-column: 1 / -1;
+}
+
+/* One-tap choices: the level scale, the gray presets, full head / roots. */
+.choice-buttons--scale {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+
+.choice-buttons--segmented {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--field-bg);
+}
+
+.choice-buttons__option {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border-field);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.choice-buttons__option:hover {
+  border-color: var(--gold);
+}
+
+.choice-buttons__option:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.choice-buttons--scale .choice-buttons__option[aria-checked="true"] {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #fff;
+}
+
+.choice-buttons--segmented .choice-buttons__option {
+  min-height: 40px;
+  padding: 0 16px;
+  /* A long label goes onto two lines on a narrow phone instead of pushing the page
+     sideways. */
+  white-space: normal;
+  line-height: 1.2;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.choice-buttons--segmented .choice-buttons__option[aria-checked="true"] {
+  background: var(--surface);
+  color: var(--gold-ink);
+  box-shadow: 0 1px 3px rgba(22, 18, 31, 0.12);
+}
+
+/* Gray presets with the exact field beside them. */
+.gray-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.gray-presets .choice-buttons--scale {
+  flex: 1 1 240px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.field .gray-presets__exact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.field .gray-presets__exact input {
+  width: 4.5em;
+  text-align: center;
+}
+
+/* Five columns can be as narrow as ~40px (a phone, a tablet's half-width form): "100 %"
+   fits only with tight padding and a smaller font. */
+.gray-presets .choice-buttons__option {
+  padding: 0 2px;
+  font-size: 0.85rem;
+}
+
+/* Grams with − / + around the field. */
+.grams-stepper {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.grams-stepper input {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+.grams-stepper__button {
+  width: 44px;
+  flex: none;
+  border: 1px solid var(--border-field);
+  border-radius: 0.65rem;
+  background: var(--surface);
+  color: var(--gold-ink);
+  font: inherit;
+  font-size: 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grams-stepper__button:disabled {
+  color: var(--muted);
+  opacity: 0.5;
+  cursor: default;
+}
+
+.grams-stepper__button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* The hair's state as chips, its fields folded behind "Change". */
+.canvas-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.canvas-summary__chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--field-bg);
+  font-size: 0.85rem;
+  color: var(--ink);
+}

@@ -1,8 +1,9 @@
 import i18n from "../../i18n";
 import type { ApplicationZone } from "../../engine/applicationZone";
 import { formatBrandLineLabel } from "../../engine/formatLineLabel";
-import { buildBlendMixSummary, buildMixSummary } from "../../format/formatFormula";
+import { buildBlendMixParts, buildMixParts, formatMixParts, type MixParts } from "../../format/formatFormula";
 import { formatDeveloperVolume } from "../../format/formatDeveloperVolume";
+import { DEVELOPER_VOLUME_PERCENT } from "../../engine/levels";
 import {
   atResultLevel,
   buildMixCorrector,
@@ -42,14 +43,14 @@ export type FormulaComparison = Comparison;
 
 const NONE = "—";
 
-// The mix line exactly as the results panel shows it, the corrector included once the
-// colorist mixes it in.
-export function formatMixLine(product: FormulaProduct, mix: FormulaMix, neutralizationApplied: boolean): string | null {
+// The products of the mix with their grams, the corrector included once the colorist
+// mixes it in; null when the formula can't be reached.
+export function mixPartsOf(product: FormulaProduct, mix: FormulaMix, neutralizationApplied: boolean): MixParts | null {
   const { targetShade, result, blend, naturalBase, correctorSelection = {} } = mix;
   if (result.grams === null) return null;
   const corrector = neutralizationApplied ? buildMixCorrector(result, product, correctorSelection) : null;
   return blend !== null
-    ? buildBlendMixSummary(
+    ? buildBlendMixParts(
         blend,
         result.grams.developerGrams,
         mix.additionalShade,
@@ -59,7 +60,7 @@ export function formatMixLine(product: FormulaProduct, mix: FormulaMix, neutrali
         naturalBase,
         corrector,
       )
-    : buildMixSummary(
+    : buildMixParts(
         targetShade,
         result.grams,
         mix.additionalShade,
@@ -70,6 +71,37 @@ export function formatMixLine(product: FormulaProduct, mix: FormulaMix, neutrali
         corrector,
         result.ashVioletMix,
       );
+}
+
+// The mix line exactly as the results panel shows it.
+export function formatMixLine(product: FormulaProduct, mix: FormulaMix, neutralizationApplied: boolean): string | null {
+  const parts = mixPartsOf(product, mix, neutralizationApplied);
+  return parts !== null ? formatMixParts(parts) : null;
+}
+
+// Grams as the colorist weighs them: whole grams, a tenth only when there is one.
+function shortGrams(grams: number): string {
+  return String(Math.round(grams * 10) / 10);
+}
+
+// The mix in as few characters as possible, for the phone's pinned bar: every product with
+// its grams, then the developer's strength and grams ("6AB-20g 6NN-10g 6%(20vol) 40g").
+export function formatCompactMixLine(
+  product: FormulaProduct,
+  mix: FormulaMix,
+  neutralizationApplied: boolean,
+): string | null {
+  const parts = mixPartsOf(product, mix, neutralizationApplied);
+  const { result, targetShade } = mix;
+  if (parts === null || result.developerVolume === null) return null;
+  return [
+    ...parts.shades.map(({ code, grams }) => i18n.t("format.mixShadeShort", { code, grams: shortGrams(grams) })),
+    i18n.t("format.mixDeveloperShort", {
+      percent: targetShade.developerPercentOverride ?? DEVELOPER_VOLUME_PERCENT[result.developerVolume],
+      value: result.developerVolume,
+      grams: shortGrams(parts.developerGrams),
+    }),
+  ].join(" ");
 }
 
 function shadeValue({ product, mix }: ComparedFormula): string {

@@ -397,10 +397,8 @@ describe("FormulaResults additional shade blending", () => {
     // The Mix row is the formula a colorist actually weighs out -- it must stand out
     // visually from the plain label/value rows around it (achieved level, application
     // zone, gray coverage, ...), which stay on the unhighlighted "results__row" style.
-    expect(html).toMatch(
-      /<div class="results__row results__row--mix">[\s\S]*?8\.1- 30\.0 g developer 30\.0 g[\s\S]*?<\/div>/,
-    );
-    expect(html).not.toMatch(/<div class="results__row results__row--mix">[\s\S]*?Application zone/);
+    expect(html).toMatch(/<p class="formula-summary__mix results__mix-value">8\.1- 30\.0 g developer 30\.0 g<\/p>/);
+    expect(html).not.toMatch(/<p class="formula-summary__mix results__mix-value">[^<]*Application zone/);
   });
 });
 

@@ -138,3 +138,161 @@
 .cross-brand-match__quality--poor {
   color: var(--quality-poor-ink);
 }
+
+/* The shade's label with the List / Palette switch beside it. */
+.shade-field__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.shade-field__header label {
+  margin: 0;
+}
+
+.shade-field__modes {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--field-bg);
+}
+
+.shade-field__mode {
+  min-height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shade-field__mode[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--gold-ink);
+  box-shadow: 0 1px 3px rgba(22, 18, 31, 0.12);
+}
+
+.shade-field__mode:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.shade-palette__scroll {
+  overflow: auto;
+  max-height: 60vh;
+  margin-top: 4px;
+  border: 1px solid var(--border-card);
+  border-radius: 12px;
+}
+
+.shade-palette__table {
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-size: 0.8rem;
+}
+
+.shade-palette__corner,
+.shade-palette__tone {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding: 4px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.shade-palette__corner {
+  left: 0;
+  z-index: 2;
+  text-align: left;
+}
+
+.shade-palette__level {
+  position: sticky;
+  left: 0;
+  background: var(--surface);
+  padding: 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+}
+
+.shade-palette__cell {
+  padding: 0;
+  vertical-align: top;
+}
+
+/* A cell's shades sit side by side, three to a row, so a level with many
+   variants of one tone (Wella's 9/0, 9/00, 9/01...) grows sideways, not down the page. */
+.shade-palette__cell-shades {
+  display: grid;
+  gap: 4px;
+}
+
+.shade-palette__shade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 52px;
+  min-height: 48px;
+  padding: 3px 4px;
+  border: 1px solid var(--border-card);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.shade-palette__shade:hover {
+  border-color: var(--gold);
+}
+
+.shade-palette__shade:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 1px;
+}
+
+.shade-palette__shade--selected {
+  border: 2px solid var(--gold);
+  background: rgba(124, 58, 237, 0.06);
+  color: var(--gold-ink);
+}
+
+.shade-palette__swatch {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(22, 18, 31, 0.15);
+}
+
+.shade-palette__code {
+  white-space: nowrap;
+}
+
+.shade-palette__empty {
+  display: block;
+  min-width: 52px;
+  height: 48px;
+  border: 1px dashed var(--border-field);
+  border-radius: 10px;
+}
+
+.shade-palette__hint {
+  margin: 6px 0 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}

@@ -9,6 +9,7 @@ import type { RepeatFormulaRequest } from "../../history";
 import { PrePigmentationStep } from "./PrePigmentationStep";
 import { SessionDetailsPanel } from "./SessionDetailsPanel";
 import { FormulaMixSection } from "./FormulaMixSection";
+import { FormulaSummaryCard } from "./FormulaSummaryCard";
 import { TimingPricingSection } from "./TimingPricingSection";
 import { useFormulaSave } from "./useFormulaSave";
 import type {
@@ -108,7 +109,14 @@ export function FormulaResults({
   });
 
   return (
-    <div className="results">
+    <div className="results" id="formulaResults">
+      <FormulaSummaryCard
+        product={product}
+        hair={hair}
+        mix={mix}
+        neutralizationApplied={neutralizationApplied}
+        processingMinutes={processingMinutes}
+      />
       {prePigmentationResult !== null && (
         <>
           <PrePigmentationStep

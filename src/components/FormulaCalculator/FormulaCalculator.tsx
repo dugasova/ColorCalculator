@@ -13,7 +13,7 @@ import { LineField } from "./fields/LineField";
 import { StartLevelField } from "./fields/StartLevelField";
 import { GrayPercentField } from "./fields/GrayPercentField";
 import { ShadeField } from "./fields/ShadeField";
-import { CanvasFields } from "./fields/CanvasFields";
+import { CanvasSummary } from "./fields/CanvasSummary";
 import { AdditionalShadeField } from "./fields/AdditionalShadeField";
 import { PrePigmentationField } from "./fields/PrePigmentationField";
 import { GrayNaturalField } from "./fields/GrayNaturalField";
@@ -30,6 +30,7 @@ import { CrossBrandMatchField } from "./fields/CrossBrandMatchField";
 import { FormulaResults } from "./FormulaResults";
 import { SaveFavoriteButton } from "./SaveFavoriteButton";
 import { FormulaComparisonPanel } from "./FormulaComparisonPanel";
+import { FormulaBar } from "./FormulaBar";
 import type { ComparedFormula } from "./formulaComparison";
 import type { FormulaHair, FormulaMix, FormulaProduct } from "./formulaResultsModel";
 
@@ -171,80 +172,116 @@ export default function FormulaCalculator({
   };
 
   return (
-    <div className="calculator calculator--wide">
+    <div className="calculator calculator--wide calculator--formula">
       <h1 className="calculator__title">
         {t("app.titlePrefix")} <span className="calculator__title-accent">{t("app.titleAccent")}</span>
       </h1>
       <p className="calculator__intro">{t("calculator.intro")}</p>
       <MissingShadesNotice codes={repeatRequest?.missingShadeCodes} />
-      <div className="calculator__form">
-        <h2 className="results__section-heading calculator__step-heading">{t("calculator.stepHair")}</h2>
-        <StartLevelField startLevel={startLevel} onStartLevelChange={setStartLevel} hint={t("fields.startLevelHint")} />
-        <GrayPercentField
-          grayPercent={grayPercent}
-          onGrayPercentChange={setGrayPercent}
-          hint={t("fields.grayPercentHint", {
-            light: GRAY_LIGHT_THRESHOLD,
-            medium: GRAY_MEDIUM_THRESHOLD,
-            developer: formatDeveloperVolume(GRAY_COVERAGE_MIN_DEVELOPER_VOLUME),
-          })}
-        />
-        <CanvasFields
-          porosity={porosity}
-          onPorosityChange={setPorosity}
-          thickness={thickness}
-          onThicknessChange={setThickness}
-          chemicalHistory={chemicalHistory}
-          onChemicalHistoryChange={setChemicalHistory}
-          porosityHint={t("canvas.porosity.hint")}
-        />
-
-        <h2 className="results__section-heading calculator__step-heading">{t("calculator.stepColor")}</h2>
-        <BrandField brandId={brandId} onBrandIdChange={handleBrandIdChange} />
-        <LineField availableLines={availableLines} line={line} onLineChange={handleLineChange} />
-        <ShadeField
-          brandId={brandId}
-          lineShades={lineShades}
-          targetShadeCode={targetShadeCode}
-          targetShade={targetShade}
-          onTargetShadeCodeChange={handleTargetShadeCodeChange}
-        />
-        <GrayNaturalField
-          naturalRatio={result.grayCoverage.naturalRatio}
-          targetShade={targetShade}
-          candidates={naturalBaseCandidates}
-          enabled={grayNaturalApplied}
-          onEnabledChange={setGrayNaturalApplied}
-          shadeCode={naturalBaseShadeCode}
-          onShadeCodeChange={setNaturalBaseShadeCode}
-        />
-        <PrePigmentationField
-          need={prePigmentationNeed}
-          enabled={prePigmentationEnabled}
-          onEnabledChange={setPrePigmentationEnabled}
-        />
-        <DeveloperVolumeField
-          targetShade={targetShade}
-          manualDeveloperVolume={manualDeveloperVolume}
-          onManualDeveloperVolumeChange={setManualDeveloperVolume}
-        />
-        <MixingRatioField
-          targetShade={targetShade}
-          manualMixingRatio={manualMixingRatio}
-          onManualMixingRatioChange={setManualMixingRatio}
-        />
-        <AshVioletRatioField mix={result.ashVioletMix} onRatioChange={setAshVioletRatio} />
-
-        <h2 className="results__section-heading calculator__step-heading">{t("calculator.stepAmount")}</h2>
-        <ApplicationZoneField applicationZone={applicationZone} onApplicationZoneChange={handleApplicationZoneChange} />
-        <GramsInputField
-          gramsInputMode={gramsInputMode}
-          onGramsInputModeChange={setGramsInputMode}
-          totalGrams={totalGrams}
-          onTotalGramsChange={setTotalGrams}
-          colorGrams={colorGrams}
-          onColorGramsChange={setColorGrams}
-        />
+      <FormulaBar product={product} mix={mix} neutralizationApplied={neutralizationApplied} />
+      <div className="calculator__steps">
+        <section className="calculator__step" aria-labelledby="calculatorStepHair">
+          <h2 id="calculatorStepHair" className="calculator__step-title">
+            <span className="calculator__step-number" aria-hidden="true">
+              1
+            </span>
+            {t("calculator.stepHairTitle")}
+          </h2>
+          <div className="calculator__form">
+            <StartLevelField
+              startLevel={startLevel}
+              onStartLevelChange={setStartLevel}
+              hint={t("fields.startLevelHint")}
+              variant="scale"
+            />
+            <GrayPercentField
+              presets
+              grayPercent={grayPercent}
+              onGrayPercentChange={setGrayPercent}
+              hint={t("fields.grayPercentHint", {
+                light: GRAY_LIGHT_THRESHOLD,
+                medium: GRAY_MEDIUM_THRESHOLD,
+                developer: formatDeveloperVolume(GRAY_COVERAGE_MIN_DEVELOPER_VOLUME),
+              })}
+            />
+            <CanvasSummary
+              porosity={porosity}
+              onPorosityChange={setPorosity}
+              thickness={thickness}
+              onThicknessChange={setThickness}
+              chemicalHistory={chemicalHistory}
+              onChemicalHistoryChange={setChemicalHistory}
+              porosityHint={t("canvas.porosity.hint")}
+            />
+          </div>
+        </section>
+        <section className="calculator__step" aria-labelledby="calculatorStepColor">
+          <h2 id="calculatorStepColor" className="calculator__step-title">
+            <span className="calculator__step-number" aria-hidden="true">
+              2
+            </span>
+            {t("calculator.stepColorTitle")}
+          </h2>
+          <div className="calculator__form">
+            <BrandField brandId={brandId} onBrandIdChange={handleBrandIdChange} />
+            <LineField availableLines={availableLines} line={line} onLineChange={handleLineChange} />
+            <ShadeField
+              brandId={brandId}
+              lineShades={lineShades}
+              targetShadeCode={targetShadeCode}
+              targetShade={targetShade}
+              onTargetShadeCodeChange={handleTargetShadeCodeChange}
+            />
+            <GrayNaturalField
+              naturalRatio={result.grayCoverage.naturalRatio}
+              targetShade={targetShade}
+              candidates={naturalBaseCandidates}
+              enabled={grayNaturalApplied}
+              onEnabledChange={setGrayNaturalApplied}
+              shadeCode={naturalBaseShadeCode}
+              onShadeCodeChange={setNaturalBaseShadeCode}
+            />
+            <PrePigmentationField
+              need={prePigmentationNeed}
+              enabled={prePigmentationEnabled}
+              onEnabledChange={setPrePigmentationEnabled}
+            />
+            <DeveloperVolumeField
+              targetShade={targetShade}
+              manualDeveloperVolume={manualDeveloperVolume}
+              onManualDeveloperVolumeChange={setManualDeveloperVolume}
+            />
+            <MixingRatioField
+              targetShade={targetShade}
+              manualMixingRatio={manualMixingRatio}
+              onManualMixingRatioChange={setManualMixingRatio}
+            />
+            <AshVioletRatioField mix={result.ashVioletMix} onRatioChange={setAshVioletRatio} />
+          </div>
+        </section>
+        <section className="calculator__step" aria-labelledby="calculatorStepAmount">
+          <h2 id="calculatorStepAmount" className="calculator__step-title">
+            <span className="calculator__step-number" aria-hidden="true">
+              3
+            </span>
+            {t("calculator.stepAmountTitle")}
+          </h2>
+          <div className="calculator__form">
+            <ApplicationZoneField
+              applicationZone={applicationZone}
+              onApplicationZoneChange={handleApplicationZoneChange}
+              variant="segmented"
+            />
+            <GramsInputField
+              gramsInputMode={gramsInputMode}
+              onGramsInputModeChange={setGramsInputMode}
+              totalGrams={totalGrams}
+              onTotalGramsChange={setTotalGrams}
+              colorGrams={colorGrams}
+              onColorGramsChange={setColorGrams}
+            />
+          </div>
+        </section>
 
         <CollapsibleSection
           id="calculatorAdvanced"

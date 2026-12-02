@@ -63,20 +63,41 @@ export interface BlendSummary {
   shadeBGrams: number;
 }
 
+// One product to weigh out and its grams, before it's put into words.
+export interface MixPart {
+  code: string;
+  grams: number;
+}
+
+// The bowl, product by product (shades, natural base, corrector), and the developer.
+export interface MixParts {
+  shades: MixPart[];
+  developerGrams: number;
+}
+
 // An applied corrector goes into the bowl on top of the shades, right before the developer,
 // whose weight then includes the corrector's own share (see getAppliedCorrector).
-function pushCorrector(parts: string[], corrector: MixCorrector | null | undefined): void {
+function pushCorrector(parts: MixPart[], corrector: MixCorrector | null | undefined): void {
   for (const part of corrector?.parts ?? []) {
-    parts.push(i18n.t("format.mixShade", { code: part.name, grams: part.grams.toFixed(1) }));
+    parts.push({ code: part.name, grams: part.grams });
   }
+}
+
+// The full wording used by the results, the copied text and the comparison
+// (e.g. "7/71- 30.0 g 7/17- 15.0 g developer 45.0 g").
+export function formatMixParts({ shades, developerGrams }: MixParts): string {
+  return [
+    ...shades.map(({ code, grams }) => i18n.t("format.mixShade", { code, grams: grams.toFixed(1) })),
+    i18n.t("format.mixDeveloper", { grams: developerGrams.toFixed(1) }),
+  ].join(" ");
 }
 
 // Mix breakdown for a substitute blend approximating a shade that's out of stock: the
 // target shade (the visual goal named in the title above) never appears here, since it
 // isn't a real product to weigh -- only the two components standing in for it, plus any
-// discretionary additional shade(s) blended on top (see buildMixSummary's own additional-
+// discretionary additional shade(s) blended on top (see buildMixParts' own additional-
 // shade handling -- `developerGrams` here already reflects their weight, same as there).
-export function buildBlendMixSummary(
+export function buildBlendMixParts(
   blend: BlendSummary,
   developerGrams: number,
   additionalShade?: Shade | null,
@@ -85,42 +106,41 @@ export function buildBlendMixSummary(
   additionalShade2Grams?: number,
   naturalBase?: NaturalBase | null,
   corrector?: MixCorrector | null,
-): string {
+): MixParts {
   const hasAdditional = additionalShade != null && (additionalShadeGrams ?? 0) > 0;
   const hasAdditional2 = additionalShade2 != null && (additionalShade2Grams ?? 0) > 0;
-  const parts = [
-    i18n.t("format.mixShade", { code: blend.shadeA.code, grams: blend.shadeAGrams.toFixed(1) }),
-    i18n.t("format.mixShade", { code: blend.shadeB.code, grams: blend.shadeBGrams.toFixed(1) }),
+  const shades: MixPart[] = [
+    { code: blend.shadeA.code, grams: blend.shadeAGrams },
+    { code: blend.shadeB.code, grams: blend.shadeBGrams },
   ];
   // The blend components already split only the fashion share (see
   // useFormulaCalculatorState's `blend`), so the natural base sits alongside them.
   if (naturalBase != null) {
-    parts.push(i18n.t("format.mixShade", { code: naturalBase.shade.code, grams: naturalBase.grams.toFixed(1) }));
+    shades.push({ code: naturalBase.shade.code, grams: naturalBase.grams });
   }
   if (hasAdditional) {
-    parts.push(
-      i18n.t("format.mixShade", { code: additionalShade.code, grams: (additionalShadeGrams ?? 0).toFixed(1) }),
-    );
+    shades.push({ code: additionalShade.code, grams: additionalShadeGrams ?? 0 });
   }
   if (hasAdditional2) {
-    parts.push(
-      i18n.t("format.mixShade", { code: additionalShade2!.code, grams: (additionalShade2Grams ?? 0).toFixed(1) }),
-    );
+    shades.push({ code: additionalShade2!.code, grams: additionalShade2Grams ?? 0 });
   }
-  pushCorrector(parts, corrector);
-  parts.push(i18n.t("format.mixDeveloper", { grams: (developerGrams + (corrector?.developerGrams ?? 0)).toFixed(1) }));
-  return parts.join(" ");
+  pushCorrector(shades, corrector);
+  return { shades, developerGrams: developerGrams + (corrector?.developerGrams ?? 0) };
 }
 
-// Renders the mix as a per-shade breakdown (e.g. "7/71- 30.0 g 7/17- 15.0 g developer 45.0 g")
-// rather than a generic "color vs developer" split, so the colorist can read exactly how
-// much of each shade — including any additional shade blended in at their discretion — to
-// weigh out. `grams.colorGrams` already includes the additional shade's grams (see
-// applyAdditionalShade), so it's subtracted back out here to get the primary shade's share
-// -- as is any gray-coverage natural base, which was carved out of that same base weight
-// (see splitNaturalBase). Order follows how the colorist builds the bowl: fashion shade,
-// natural base, then any additional shade(s) on top, developer last.
-export function buildMixSummary(
+export function buildBlendMixSummary(...args: Parameters<typeof buildBlendMixParts>): string {
+  return formatMixParts(buildBlendMixParts(...args));
+}
+
+// The mix as a per-shade breakdown rather than a generic "color vs developer" split, so
+// the colorist can read exactly how much of each shade — including any additional shade
+// blended in at their discretion — to weigh out. `grams.colorGrams` already includes the
+// additional shade's grams (see applyAdditionalShade), so it's subtracted back out here to
+// get the primary shade's share -- as is any gray-coverage natural base, which was carved
+// out of that same base weight (see splitNaturalBase). Order follows how the colorist
+// builds the bowl: fashion shade, natural base, then any additional shade(s) on top,
+// developer last.
+export function buildMixParts(
   targetShade: Shade,
   grams: FormulaGrams,
   additionalShade: Shade | null,
@@ -130,7 +150,7 @@ export function buildMixSummary(
   naturalBase?: NaturalBase | null,
   corrector?: MixCorrector | null,
   ashVioletMix?: AshVioletMix | null,
-): string {
+): MixParts {
   const hasAdditional = additionalShade !== null && additionalShadeGrams > 0;
   const hasAdditional2 =
     additionalShade2 !== null && additionalShade2 !== undefined && (additionalShade2Grams ?? 0) > 0;
@@ -142,33 +162,31 @@ export function buildMixSummary(
     (hasAdditional2 ? (additionalShade2Grams ?? 0) : 0);
 
   // Matrix Super Sync's ash shade goes in with its violet one (see ashVioletMix.ts).
-  const parts =
+  const shades: MixPart[] =
     ashVioletMix != null
       ? (() => {
           const { ashGrams, violetGrams } = splitAshViolet(primaryGrams, ashVioletMix.ratio);
           return [
-            i18n.t("format.mixShade", { code: targetShade.code, grams: ashGrams.toFixed(1) }),
-            i18n.t("format.mixShade", { code: ashVioletMix.violetCode, grams: violetGrams.toFixed(1) }),
+            { code: targetShade.code, grams: ashGrams },
+            { code: ashVioletMix.violetCode, grams: violetGrams },
           ];
         })()
-      : [i18n.t("format.mixShade", { code: targetShade.code, grams: primaryGrams.toFixed(1) })];
+      : [{ code: targetShade.code, grams: primaryGrams }];
   if (naturalBase != null) {
-    parts.push(i18n.t("format.mixShade", { code: naturalBase.shade.code, grams: naturalGrams.toFixed(1) }));
+    shades.push({ code: naturalBase.shade.code, grams: naturalGrams });
   }
   if (hasAdditional) {
-    parts.push(i18n.t("format.mixShade", { code: additionalShade.code, grams: additionalShadeGrams.toFixed(1) }));
+    shades.push({ code: additionalShade.code, grams: additionalShadeGrams });
   }
   if (hasAdditional2) {
-    parts.push(
-      i18n.t("format.mixShade", { code: additionalShade2!.code, grams: (additionalShade2Grams ?? 0).toFixed(1) }),
-    );
+    shades.push({ code: additionalShade2!.code, grams: additionalShade2Grams ?? 0 });
   }
-  pushCorrector(parts, corrector);
-  parts.push(
-    i18n.t("format.mixDeveloper", { grams: (grams.developerGrams + (corrector?.developerGrams ?? 0)).toFixed(1) }),
-  );
+  pushCorrector(shades, corrector);
+  return { shades, developerGrams: grams.developerGrams + (corrector?.developerGrams ?? 0) };
+}
 
-  return parts.join(" ");
+export function buildMixSummary(...args: Parameters<typeof buildMixParts>): string {
+  return formatMixParts(buildMixParts(...args));
 }
 
 export function formatFormulaText(params: FormatFormulaParams): string {

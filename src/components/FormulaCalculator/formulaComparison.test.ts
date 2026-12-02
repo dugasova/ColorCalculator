@@ -7,6 +7,8 @@ import {
   compareFormulas,
   comparedFormulaFromHistory,
   comparisonColumnLabel,
+  formatCompactMixLine,
+  formatMixLine,
   isSameFormula,
   type ComparedFormula,
 } from "./formulaComparison";
@@ -116,5 +118,28 @@ describe("isSameFormula", () => {
   it("ignores the product cost, recalculated with today's price per gram", () => {
     const visit = wella("7/1", 6);
     expect(isSameFormula(visit, { ...visit, productCost: (visit.productCost ?? 0) + 5 })).toBe(true);
+  });
+});
+
+describe("formatCompactMixLine", () => {
+  it("lists every product with its grams, then the developer's strength and grams, without words", () => {
+    const base = wella("8/1", 6);
+    const additionalShade = BRANDS.wella.shades.find(s => s.code === "8/0" && s.line === "koleston-perfect")!;
+    const { product, mix, neutralizationApplied } = wella("8/1", 6, {
+      mix: { ...base.mix, additionalShade, additionalShadeGrams: 10 },
+    });
+
+    const line = formatCompactMixLine(product, mix, neutralizationApplied)!;
+
+    expect(line).toMatch(/^8\/1-\d+(\.\d)?g 8\/0-10g \d+(\.\d)?%\(\d+vol\) \d+(\.\d)?g$/);
+    expect(line).not.toMatch(/developer|color/i);
+    // The same products and grams as the full line in the results.
+    expect(formatMixLine(product, mix, neutralizationApplied)).toContain("8/0- 10.0 g");
+  });
+
+  it("is null when the formula can't be reached", () => {
+    const { product, mix, neutralizationApplied } = wella("10/0", 2);
+    expect(mix.result.grams === null || mix.result.developerVolume === null).toBe(true);
+    expect(formatCompactMixLine(product, mix, neutralizationApplied)).toBeNull();
   });
 });

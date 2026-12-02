@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, afterEach } from "vitest";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import "../../i18n";
 import FormulaCalculator from "./FormulaCalculator";
 import { chooseOption } from "../../testDom";
@@ -15,6 +15,7 @@ describe("FormulaCalculator porosity", () => {
     render(<FormulaCalculator appliedBy="stylist@example.com" />);
     expect(screen.getByText("Recommended: 30 min")).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
     chooseOption("Porosity", "low");
 
     expect(screen.getByText("Recommended: 35 min")).toBeInTheDocument();
@@ -25,6 +26,7 @@ describe("FormulaCalculator porosity", () => {
   it("shows no porosity note when there is nothing to adjust", () => {
     render(<FormulaCalculator appliedBy="stylist@example.com" />);
 
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
     chooseOption("Porosity", "high");
 
     expect(screen.queryByText(/High porosity: developer lowered/)).not.toBeInTheDocument();
