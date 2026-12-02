@@ -81,4 +81,23 @@ describe("ColorCorrectionCalculator with a brand", () => {
     expect(mixText()).toBe("color- 30.0 g developer 30.0 g");
     expect(screen.getByText(/Color Gels Oils has no separate mixtones/)).toBeTruthy();
   });
+
+  it("gives Majirel Cool Cover only cool boosters and no warm corrector at all", () => {
+    render(<ColorCorrectionCalculator />);
+    chooseOption("Brand", "loreal");
+    chooseOption("Line", "majirel-cool-cover");
+    fireEvent.click(screen.getByRole("radio", { name: "Yellow-orange" }));
+    expect(mixText()).toContain("Booster Blue");
+
+    for (const tone of ["Green", "Blue", "Violet"]) {
+      fireEvent.click(screen.getByRole("radio", { name: tone }));
+      expect(mixText()).toBe("color- 30.0 g developer 45.0 g");
+      expect(screen.getByText(/Cool Cover is not mixed with warm boosters/)).toBeTruthy();
+    }
+
+    // Classic Majirel still warms a green cast with its own booster.
+    chooseOption("Line", "majirel");
+    fireEvent.click(screen.getByRole("radio", { name: "Green" }));
+    expect(mixText()).toMatch(/Booster (Red|Magenta)/);
+  });
 });

@@ -8,7 +8,7 @@ import type { StockRecord } from "./types";
 // SHADE_TUBE_SIZE_OVERRIDES_GRAMS/getShadeTubeSizeGrams below for those.
 export const LOW_STOCK_THRESHOLD_GRAMS = 60;
 
-// Real per-tube size differs by product: L'Oréal's Majirel and Dia Light ship in 50 g
+// Real per-tube size differs by product: L'Oréal's Majirel (Cool Cover too) and Dia Light ship in 50 g
 // tubes; every other built-in line ships in the standard 60 g tube (INOA and Dia Color
 // included -- only these two are smaller). Keyed by "<brandId>::<line>"; a custom
 // admin-added line (or a built-in line with no entry here) falls back to the 60 g
@@ -19,6 +19,7 @@ export const LOW_STOCK_THRESHOLD_GRAMS = 60;
 // restock amount below).
 const SHADE_TUBE_SIZE_OVERRIDES_GRAMS: Record<string, number> = {
   "loreal::majirel": 50,
+  "loreal::majirel-cool-cover": 50,
   "loreal::dia-light": 50,
   // unverified -- confirm first: assumed 90 ml (3 oz), SoColor's commonly cited US tube
   // size, not independently confirmed against a real tube.

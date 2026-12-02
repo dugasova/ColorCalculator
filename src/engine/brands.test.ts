@@ -3,7 +3,9 @@ import { calculateFullFormula } from "./formula";
 import { IGORA_VIBRANCE_CHART, IGORA_ROYAL_CHART } from "./brands/igora";
 import { REDKEN_COLOR_GELS_OILS_CHART } from "./brands/redken";
 import { WELLA_SHADE_CHART, WELLA_COLOR_TOUCH_CHART } from "./brands/wella";
-import { LOREAL_INOA_CHART, LOREAL_MAJIREL_CHART } from "./brands/loreal";
+import { LOREAL_INOA_CHART, LOREAL_MAJIREL_CHART, LOREAL_MAJIREL_COOL_COVER_CHART } from "./brands/loreal";
+import { shadeKey } from "./paletteOverrides";
+import { getCorrectorProduct, refusesWarmCorrectors } from "./correctorProducts";
 import { MATRIX_SOCOLOR_CHART, MATRIX_SUPER_SYNC_CHART } from "./brands/matrix";
 import { BRANDS } from "./brands";
 import type { Level } from "./levels";
@@ -534,5 +536,47 @@ describe("LOREAL_MAJIREL_CHART official palette", () => {
     expect(tones("9.03")).toEqual(["natural", "gold"]);
     expect(tones(".12")).toEqual(["ash", "violet"]);
     expect(shade(".12")?.name).toBe("Ash Violet");
+  });
+});
+
+describe("LOREAL_MAJIREL_COOL_COVER_CHART", () => {
+  const shade = (code: string) => LOREAL_MAJIREL_COOL_COVER_CHART.find(s => s.code === code)!;
+
+  it("holds the official palette's 11 Cool Cover shades as their own line, mixed 1:1.5", () => {
+    expect(LOREAL_MAJIREL_COOL_COVER_CHART).toHaveLength(11);
+    expect(new Set(LOREAL_MAJIREL_COOL_COVER_CHART.map(s => s.code)).size).toBe(11);
+    for (const s of LOREAL_MAJIREL_COOL_COVER_CHART) {
+      expect(s.line).toBe("majirel-cool-cover");
+      expect(s.fixedMixingRatio).toEqual({ colorParts: 1, developerParts: 1.5 });
+    }
+    expect([shade("6CC").tone, shade("6CC").secondaryTone]).toEqual(["natural", "ash"]);
+    expect([shade("5.17").tone, shade("5.17").secondaryTone]).toEqual(["ash", "matt"]);
+  });
+
+  it("keeps Cool Cover's 7.1 apart from Majirel's own 7.1 in the L'Oréal palette", () => {
+    const sevenOnes = BRANDS.loreal.shades.filter(s => s.code === "7.1" && s.line?.startsWith("majirel"));
+    expect(sevenOnes.map(s => s.line).sort()).toEqual(["majirel", "majirel-cool-cover"]);
+    expect(new Set(sevenOnes.map(shadeKey)).size).toBe(2);
+  });
+
+  it("processes 35 minutes whatever the gray, with 20 vol for same-depth work", () => {
+    for (const grayPercent of [0, 80]) {
+      const result = calculateFullFormula({ startLevel: 6, targetShade: shade("6CC"), grayPercent, totalGrams: 50 });
+      expect(result.recommendedProcessingMinutes).toBe(35);
+      expect(result.developerVolume).toBe(20);
+    }
+  });
+});
+
+describe("Majirel Cool Cover correctors", () => {
+  it("names only the cool Majirel Boosters, never a warm one", () => {
+    expect(getCorrectorProduct("loreal", "majirel-cool-cover", "ash")?.mixtone).toBe("Booster Blue");
+    expect(getCorrectorProduct("loreal", "majirel-cool-cover", "matt")?.mixtone).toBe("Booster Green");
+    for (const tone of ["red", "copper", "gold"] as const) {
+      expect(getCorrectorProduct("loreal", "majirel-cool-cover", tone, 6)).toBeNull();
+      expect(getCorrectorProduct("loreal", "majirel-cool-cover", tone, 9)).toBeNull();
+    }
+    expect(refusesWarmCorrectors("loreal", "majirel-cool-cover")).toBe(true);
+    expect(refusesWarmCorrectors("loreal", "majirel")).toBe(false);
   });
 });

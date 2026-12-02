@@ -17,7 +17,12 @@ import {
   UNWANTED_TONES,
   type UnwantedTone,
 } from "../../engine/correction";
-import { getCorrectorProduct, type CorrectorSelection } from "../../engine/correctorProducts";
+import {
+  getCorrectorProduct,
+  refusesWarmCorrectors,
+  WARM_CORRECTIVE_TONES,
+  type CorrectorSelection,
+} from "../../engine/correctorProducts";
 import { buildMixCorrector, formatChosenCorrectorName, type CorrectorBrand } from "../../format/formulaMessages";
 import { formatCorrectionMix } from "../../format/formatCorrection";
 import { usePalette } from "../../palette";
@@ -169,7 +174,7 @@ export function ColorCorrectionCalculator() {
   const correctorRule = getLineCorrectorRule(brand, line);
   // Igora Royal's 12- series neutralizes on its own: no mixtone goes into it.
   const selfNeutralizing = isLineSelfNeutralizingAt(brand, line, targetLevel);
-  const recommendedTones = selfNeutralizing
+  const lineTones = selfNeutralizing
     ? []
     : calculateCorrectionTones(
         unwantedTone,
@@ -179,6 +184,11 @@ export function ColorCorrectionCalculator() {
         correctorRule,
         line,
       );
+  // Cool Cover takes no warm corrector: a green, blue or violet cast is corrected with
+  // classic Majirel instead (see LOREAL_MAJIREL_COOL_COVER, correctorProducts.ts).
+  const warmRefused =
+    refusesWarmCorrectors(brandId, line) && lineTones.some(part => WARM_CORRECTIVE_TONES.has(part.tone));
+  const recommendedTones = warmRefused ? [] : lineTones;
   const ruleKey = correctorRule === "rule-of-11" ? "correction.ruleOfEleven" : "correction.ruleOfTen";
   // The Rule of 10 row keeps the recommendation; the mix takes what the colorist typed.
   const recommendedGrams = Math.round(recommendedTones.reduce((sum, part) => sum + part.grams, 0) * 10) / 10;
@@ -207,19 +217,21 @@ export function ColorCorrectionCalculator() {
         key: brandId === "redken" ? "correction.tips.redkenNoMixtones" : "correction.tips.igoraSelfNeutralizing",
         shade: undefined,
       }
-    : (getWellaTip(correctorBrand, unwantedTone, targetLevel) ??
-      getLorealTip(correctorBrand, unwantedTone, targetLevel, correctiveTones[0]?.tone) ??
-      getMatrixTip(
-        correctorBrand,
-        unwantedTone,
-        correctiveTones.map(part => part.tone),
-      ) ??
-      getIgoraTip(
-        correctorBrand,
-        unwantedTone,
-        targetLevel,
-        correctiveTones.map(part => part.tone),
-      ));
+    : warmRefused
+      ? { key: "correction.tips.lorealCoolCoverNoWarm", shade: undefined }
+      : (getWellaTip(correctorBrand, unwantedTone, targetLevel) ??
+        getLorealTip(correctorBrand, unwantedTone, targetLevel, correctiveTones[0]?.tone) ??
+        getMatrixTip(
+          correctorBrand,
+          unwantedTone,
+          correctiveTones.map(part => part.tone),
+        ) ??
+        getIgoraTip(
+          correctorBrand,
+          unwantedTone,
+          targetLevel,
+          correctiveTones.map(part => part.tone),
+        ));
 
   return (
     <div className="calculator calculator--wide">

@@ -9,6 +9,7 @@ import {
 describe("getShadeTubeSizeGrams", () => {
   it("uses the 50 g override for Majirel and Dia Light", () => {
     expect(getShadeTubeSizeGrams("loreal", "majirel")).toBe(50);
+    expect(getShadeTubeSizeGrams("loreal", "majirel-cool-cover")).toBe(50);
     expect(getShadeTubeSizeGrams("loreal", "dia-light")).toBe(50);
   });
 
